@@ -40,14 +40,23 @@ const fetchContent = async (url: string, method: string | undefined) => {
       const errs: string[] = [];
       const proc = spawn(puppeteerCmd, [puppeteerPath, url]);
 
+      // A stuck Chromium used to hang this round forever (no timeout before).
+      // Kill the child after 30s so the round can finish and the next tick can run.
+      const timer = setTimeout(() => {
+        proc.kill('SIGKILL');
+        reject(new Error(`browser fetch timeout 30s ${url}`));
+      }, 30000);
+
       proc.stdout.on('data', data => { outs.push(data); });
       proc.stderr.on('data', data => { errs.push(data); });
 
       proc.on('error', e => {
+        clearTimeout(timer);
         reject(e.message);
       });
 
       proc.on('exit', () => {
+        clearTimeout(timer);
         errs.length > 0 ?
           reject(errs.join('\n')) :
           resolve(JSON.parse(outs.join('')));

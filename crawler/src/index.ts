@@ -20,9 +20,15 @@ import cron from 'node-cron';
       }
 
       crawling = true;
-      await realtime.gatherUrls();
-      await realtime.crawlCandidates();
-      crawling = false;
+
+      try {
+        await realtime.gatherUrls();
+        await realtime.crawlCandidates();
+      } finally {
+        // Without this, one throw left crawling === true forever and every
+        // later tick was skipped, so no news was ever crawled again.
+        crawling = false;
+      }
     };
   })());
 

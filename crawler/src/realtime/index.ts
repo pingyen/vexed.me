@@ -170,7 +170,7 @@ const crawlCandidates = async () => {
 
   const articles = new Map();
 
-  for (const map of targets.slice(0, 400)) {
+  for (const map of targets.slice(0, 100)) {
     const url = map.url;
     const key: keyof typeof sources = map.source;
     const source: Source = sources[key];

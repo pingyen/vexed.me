@@ -35,6 +35,13 @@ services:
     networks:
       backend:
     restart: unless-stopped
+    environment:
+      - NODE_OPTIONS=--max-old-space-size=256
+    deploy:
+      resources:
+        limits:
+          memory: 512m
+          cpus: '0.75'
   web:
     build:
       target: prod
