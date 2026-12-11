@@ -513,15 +513,6 @@
     "specialShape": false
   },
   {
-    "name": "全家中山捷運站店",
-    "address": "台北市大同區南京西路１６號Ｂ１",
-    "zipCode": 104,
-    "latitude": 25.052442,
-    "longitude": 121.520266,
-    "twoFlavors": false,
-    "specialShape": false
-  },
-  {
     "name": "全家建國北路店",
     "address": "台北市中山區建國北路一段１４６號１樓",
     "zipCode": 104,
@@ -1229,7 +1220,7 @@
     "zipCode": 110,
     "latitude": 25.020367,
     "longitude": 121.569823,
-    "twoFlavors": true,
+    "twoFlavors": false,
     "specialShape": false
   },
   {
@@ -1400,7 +1391,7 @@
     "zipCode": 111,
     "latitude": 25.085188,
     "longitude": 121.517764,
-    "twoFlavors": false,
+    "twoFlavors": true,
     "specialShape": false
   },
   {
@@ -1823,7 +1814,7 @@
     "zipCode": 116,
     "latitude": 25.001671,
     "longitude": 121.552696,
-    "twoFlavors": false,
+    "twoFlavors": true,
     "specialShape": false
   },
   {
@@ -4226,7 +4217,7 @@
     "zipCode": 242,
     "latitude": 25.052677,
     "longitude": 121.444391,
-    "twoFlavors": false,
+    "twoFlavors": true,
     "specialShape": false
   },
   {
@@ -6107,7 +6098,7 @@
     "zipCode": 320,
     "latitude": 24.967272,
     "longitude": 121.262694,
-    "twoFlavors": false,
+    "twoFlavors": true,
     "specialShape": false
   },
   {
@@ -6377,7 +6368,7 @@
     "zipCode": 325,
     "latitude": 24.858114,
     "longitude": 121.217579,
-    "twoFlavors": false,
+    "twoFlavors": true,
     "specialShape": false
   },
   {
@@ -6557,7 +6548,7 @@
     "zipCode": 330,
     "latitude": 25.021215,
     "longitude": 121.290072,
-    "twoFlavors": false,
+    "twoFlavors": true,
     "specialShape": false
   },
   {
@@ -7124,7 +7115,7 @@
     "zipCode": 338,
     "latitude": 25.05461,
     "longitude": 121.283307,
-    "twoFlavors": false,
+    "twoFlavors": true,
     "specialShape": false
   },
   {
@@ -7790,7 +7781,7 @@
     "zipCode": 403,
     "latitude": 24.148935,
     "longitude": 120.662869,
-    "twoFlavors": false,
+    "twoFlavors": true,
     "specialShape": false
   },
   {
@@ -7970,7 +7961,7 @@
     "zipCode": 406,
     "latitude": 24.19733,
     "longitude": 120.683598,
-    "twoFlavors": false,
+    "twoFlavors": true,
     "specialShape": false
   },
   {
@@ -8213,7 +8204,7 @@
     "zipCode": 407,
     "latitude": 24.1829337,
     "longitude": 120.64609244,
-    "twoFlavors": false,
+    "twoFlavors": true,
     "specialShape": false
   },
   {
@@ -8402,7 +8393,7 @@
     "zipCode": 407,
     "latitude": 24.157936,
     "longitude": 120.647636,
-    "twoFlavors": false,
+    "twoFlavors": true,
     "specialShape": false
   },
   {
@@ -9293,7 +9284,7 @@
     "zipCode": 428,
     "latitude": 24.227445,
     "longitude": 120.652022,
-    "twoFlavors": false,
+    "twoFlavors": true,
     "specialShape": false
   },
   {
@@ -10256,7 +10247,7 @@
     "zipCode": 524,
     "latitude": 23.8530427,
     "longitude": 120.4950179,
-    "twoFlavors": true,
+    "twoFlavors": false,
     "specialShape": false
   },
   {
@@ -10328,7 +10319,7 @@
     "zipCode": 540,
     "latitude": 23.918108217204974,
     "longitude": 120.68271069080733,
-    "twoFlavors": false,
+    "twoFlavors": true,
     "specialShape": false
   },
   {
@@ -10418,7 +10409,7 @@
     "zipCode": 542,
     "latitude": 23.975,
     "longitude": 120.69982,
-    "twoFlavors": false,
+    "twoFlavors": true,
     "specialShape": false
   },
   {
@@ -10598,7 +10589,7 @@
     "zipCode": 558,
     "latitude": 23.734691,
     "longitude": 120.765617,
-    "twoFlavors": false,
+    "twoFlavors": true,
     "specialShape": false
   },
   {
@@ -11075,7 +11066,7 @@
     "zipCode": 635,
     "latitude": 23.67561,
     "longitude": 120.25527,
-    "twoFlavors": false,
+    "twoFlavors": true,
     "specialShape": false
   },
   {
@@ -11174,7 +11165,7 @@
     "zipCode": 643,
     "latitude": 23.761618,
     "longitude": 120.619612,
-    "twoFlavors": false,
+    "twoFlavors": true,
     "specialShape": false
   },
   {
@@ -11417,7 +11408,7 @@
     "zipCode": 701,
     "latitude": 22.98258114,
     "longitude": 120.23700247,
-    "twoFlavors": false,
+    "twoFlavors": true,
     "specialShape": false
   },
   {
