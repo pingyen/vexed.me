@@ -50,14 +50,14 @@ sudo systemctl restart docker
 ### First Build
 
 ```
-sudo docker compose -f docker/compose/base.yml -f docker/compose/prod.yml build
+docker compose -f docker/compose/base.yml -f docker/compose/prod.yml build
 
 sudo chown 999:999 crawler/dist
-sudo docker compose -f docker/compose/base.yml -f docker/compose/prod.yml run --rm crawler npm run build
+docker compose -f docker/compose/base.yml -f docker/compose/prod.yml run --rm crawler npm run build
 
 touch web/next-env.d.ts
 sudo chown 1000:1000 web/next-env.d.ts
-sudo docker compose -f docker/compose/base.yml -f docker/compose/prod.yml run --rm web npm run build
+docker compose -f docker/compose/base.yml -f docker/compose/prod.yml run --rm web npm run build
 ```
 
 999 is the container "crawler" user "pptruser".
@@ -79,39 +79,39 @@ Add the following line to root's crontab:
 ### Services Up/Down
 
 ```
-sudo docker compose -f docker/compose/base.yml -f docker/compose/prod.yml up -d
+docker compose -f docker/compose/base.yml -f docker/compose/prod.yml up -d
 ```
 
 ```
-sudo docker compose -f docker/compose/base.yml -f docker/compose/prod.yml down
+docker compose -f docker/compose/base.yml -f docker/compose/prod.yml down
 ```
 
 ### Build while Running
 
 ```
-sudo docker compose -f docker/compose/base.yml -f docker/compose/prod.yml exec web npm run build
+docker compose -f docker/compose/base.yml -f docker/compose/prod.yml exec web npm run build
 ```
 
 ```
-sudo docker compose -f docker/compose/base.yml -f docker/compose/prod.yml exec crawler npm run build
+docker compose -f docker/compose/base.yml -f docker/compose/prod.yml exec crawler npm run build
 ```
 
 ### Restart a Service
 
 ```
-sudo docker compose -f docker/compose/base.yml -f docker/compose/prod.yml restart crawler
+docker compose -f docker/compose/base.yml -f docker/compose/prod.yml restart crawler
 ```
 
 ```
-sudo docker compose -f docker/compose/base.yml -f docker/compose/prod.yml restart web
+docker compose -f docker/compose/base.yml -f docker/compose/prod.yml restart web
 ```
 
 ### View Logs
 
 ```
-sudo docker compose -f docker/compose/base.yml -f docker/compose/prod.yml logs -n 1000 -t -f crawler
+docker compose -f docker/compose/base.yml -f docker/compose/prod.yml logs -n 1000 -t -f crawler
 ```
 
 ```
-sudo docker compose -f docker/compose/base.yml -f docker/compose/prod.yml logs -n 1000 -t -f web
+docker compose -f docker/compose/base.yml -f docker/compose/prod.yml logs -n 1000 -t -f web
 ```
