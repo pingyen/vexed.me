@@ -27,9 +27,7 @@ export default function Page() {
       </ul>
       <ul>
           <li><a href="https://github.com/pingyen" target="_blank" >GitHub</a></li>
-          <li><a href="https://gist.github.com/pingyen" target="_blank" >GitHub Gist</a></li>
           <li><a href="https://www.linkedin.com/in/pingyen" target="_blank" >LinkedIn</a></li>
-          <li><a href="https://speakerdeck.com/pingyen" target="_blank" >Speaker Deck</a></li>
       </ul>
       <ul>
           <li><a href="https://www.facebook.com/pingyen.tsai" target="_blank" >Facebook</a></li>
@@ -37,8 +35,6 @@ export default function Page() {
           <li><a href="https://www.threads.net/@vexed" target="_blank" >Threads</a></li>
           <li><a href="https://t.me/pingyentsai" target="_blank" >Telegram</a></li>
           <li><a href="https://t.me/P_Vexed" target="_blank" >Telegram Group</a></li>
-          <li><a href="https://x.com/PingYenTsai" target="_blank" >X</a></li>
-          <li><a href="https://www.plurk.com/vexed" target="_blank" >Plurk</a></li>
       </ul>
     </main>
     <Client/>
