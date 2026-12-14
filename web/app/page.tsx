@@ -28,8 +28,6 @@ export default function Page() {
       <ul>
           <li><a href="https://github.com/pingyen" target="_blank" >GitHub</a></li>
           <li><a href="https://www.linkedin.com/in/pingyen" target="_blank" >LinkedIn</a></li>
-      </ul>
-      <ul>
           <li><a href="https://www.facebook.com/pingyen.tsai" target="_blank" >Facebook</a></li>
           <li><a href="https://www.instagram.com/vexed" target="_blank" >Instagram</a></li>
           <li><a href="https://www.threads.net/@vexed" target="_blank" >Threads</a></li>
