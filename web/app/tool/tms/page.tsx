@@ -21,7 +21,9 @@ export default function Page() {
             />
           </a>
         </div>
+        <div className="flex-1 min-w-0">
         <Ad id={8676872148} />
+        </div>
       </div>
     </main>
   );

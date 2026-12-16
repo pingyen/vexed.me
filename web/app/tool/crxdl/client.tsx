@@ -1,5 +1,7 @@
 'use client';
 
+import Ad from '../../../components/ad';
+
 export default function Client() {
   const formSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -24,6 +26,7 @@ export default function Client() {
         </div>
         <div><button className="my-2 border border-black p-8">下載</button></div>
       </form>
+      <Ad id={9843302518} />
     </main>
   );
 }

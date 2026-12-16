@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Ad from '../../../components/ad';
 
 export const metadata: Metadata = {
   title: '民國、西元、日本年號對照表'
@@ -22,26 +23,33 @@ export default function Page() {
   }
 
   return (
-    <div className="p-5 font-sans max-w-sm">
-      <h1 className="text-2xl text-center mb-5">民國、西元、日本年號對照表</h1>
-      <table className="w-full border-collapse">
-        <thead>
-          <tr className="bg-gray-100">
-            <th className="p-2 border border-gray-300 text-left">民國</th>
-            <th className="p-2 border border-gray-300 text-left">西元</th>
-            <th className="p-2 border border-gray-300 text-left">日本年號</th>
-          </tr>
-        </thead>
-        <tbody>
-          {years.map((year) => (
-            <tr key={year} className="border-b border-gray-200">
-              <td className="p-2 border border-gray-300">民國 {year - 1911} 年</td>
-              <td className="p-2 border border-gray-300 bg-gray-100">{year} 年</td>
-              <td className="p-2 border border-gray-300">{getJapaneseEra(year)} 年</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+    <div className="p-5 font-sans">
+      <h1 className="text-2xl mb-5">民國、西元、日本年號對照表</h1>
+      <div className="flex flex-col xl:flex-row xl:items-start gap-3">
+        <div className="max-w-sm">
+          <table className="w-full border-collapse">
+            <thead>
+              <tr className="bg-gray-100">
+                <th className="p-2 border border-gray-300 text-left">民國</th>
+                <th className="p-2 border border-gray-300 text-left">西元</th>
+                <th className="p-2 border border-gray-300 text-left">日本年號</th>
+              </tr>
+            </thead>
+            <tbody>
+              {years.map((year) => (
+                <tr key={year} className="border-b border-gray-200">
+                  <td className="p-2 border border-gray-300">民國 {year - 1911} 年</td>
+                  <td className="p-2 border border-gray-300 bg-gray-100">{year} 年</td>
+                  <td className="p-2 border border-gray-300">{getJapaneseEra(year)} 年</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div className="flex-1 min-w-0">
+          <Ad id={7841944809} />
+        </div>
+      </div>
     </div>
   );
 };

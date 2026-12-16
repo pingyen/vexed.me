@@ -72,27 +72,31 @@ export default function Client() {
   return (
     <main>
       <h1 className="m-3 text-3xl font-bold">一次調整多張圖片寬高</h1>
-      <form onSubmit={formSubmit} className="text-2xl [&>div]:m-3 [&>div>span]:mr-2 [&>div>input]:my-2 [&>div>input]:border [&>div>input]:border-black [&>div>input]:p-2">
-        <div><input type="file" name="files" accept="image/*" multiple required className="max-w-full" /></div>
-        <div>
-          <span>寬 (可省略)</span>
-          <input placeholder="" type="number" name="width" defaultValue="640" min="1" />
+      <div className="flex flex-col xl:flex-row xl:items-start gap-3">
+        <form onSubmit={formSubmit} className="text-2xl [&>div]:m-3 [&>div>span]:mr-2 [&>div>input]:my-2 [&>div>input]:border [&>div>input]:border-black [&>div>input]:p-2">
+          <div><input type="file" name="files" accept="image/*" multiple required className="max-w-full" /></div>
+          <div>
+            <span>寬 (可省略)</span>
+            <input placeholder="" type="number" name="width" defaultValue="640" min="1" />
+          </div>
+          <div>
+            <span>高 (可省略)</span>
+            <input type="number" name="height" min="1" />
+          </div>
+          <div>
+            <span>輸出格式</span>
+            <select name="format" className="my-2 border border-black p-2">
+              <option value="jpeg">JPG</option>
+              <option value="png">PNG</option>
+              <option value="webp">WebP</option>
+            </select>
+          </div>
+          <div><button className="my-2 border border-black p-8">調整</button></div>
+        </form>
+        <div className="flex-1 min-w-0">
+          <Ad id={2237259198} />
         </div>
-        <div>
-          <span>高 (可省略)</span>
-          <input type="number" name="height" min="1" />
-        </div>
-        <div>
-          <span>輸出格式</span>
-          <select name="format" className="my-2 border border-black p-2">
-            <option value="jpeg">JPG</option>
-            <option value="png">PNG</option>
-            <option value="webp">WebP</option>
-          </select>
-        </div>
-        <div><button className="my-2 border border-black p-8">調整</button></div>
-      </form>
-      <Ad id={2237259198} />
+      </div>
     </main>
   );
 }
