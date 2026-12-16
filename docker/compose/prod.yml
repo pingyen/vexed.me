@@ -30,8 +30,7 @@ services:
   crawler:
     build:
       target: prod
-    volumes:
-      - crawler_node_modules:/app/node_modules
+    volumes: !override []
     networks:
       backend:
     restart: unless-stopped
@@ -45,19 +44,12 @@ services:
   web:
     build:
       target: prod
-    volumes:
-      - web_node_modules:/app/node_modules
-      - web_next:/app/.next
+    volumes: !override []
     networks:
       frontend:
         ipv4_address: 172.16.0.168
       backend:
     restart: unless-stopped
-
-volumes:
-  crawler_node_modules:
-  web_node_modules:
-  web_next:
 
 networks:
   frontend:

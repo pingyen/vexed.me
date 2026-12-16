@@ -12,12 +12,13 @@ CMD ["/bin/sh"]
 
 FROM base AS prod
 
-RUN mkdir /app/.next
-RUN chown node:node /app/.next
+COPY --chown=node:node package.json package-lock.json ./
 
-COPY package.json .
+RUN npm ci
 
-RUN npm i
+COPY --chown=node:node . .
+
+RUN npm run build
 
 ENV NODE_ENV production
 

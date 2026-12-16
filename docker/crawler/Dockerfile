@@ -22,8 +22,12 @@ CMD ["bash"]
 
 FROM base AS prod
 
-COPY package.json .
+COPY --chown=pptruser:pptruser package.json package-lock.json ./
 
-RUN npm i
+RUN npm ci
+
+COPY --chown=pptruser:pptruser . .
+
+RUN npm run build
 
 CMD ["npm", "run", "start"]
