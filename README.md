@@ -1,7 +1,6 @@
-# Vexed.Me
+## Vexed.Me
 
 The source code of https://vexed.me.
-
 
 ## Development
 
@@ -33,7 +32,6 @@ npm run dev
 
 Add http://localhost:3000 to https://console.cloud.google.com/apis/credentials for /food/map.
 
-
 ## Production
 
 https://www.linode.com/marketplace/apps/linode/docker
@@ -47,22 +45,12 @@ echo '{ "log-driver": "local" }' | sudo tee /etc/docker/daemon.json
 sudo systemctl restart docker
 ```
 
-### First Build
+### Build
 
 ```
+docker compose -f docker/compose/base.yml -f docker/compose/prod.yml pull
 docker compose -f docker/compose/base.yml -f docker/compose/prod.yml build
-
-sudo chown 999:999 crawler/dist
-docker compose -f docker/compose/base.yml -f docker/compose/prod.yml run --rm crawler npm run build
-
-touch web/next-env.d.ts
-sudo chown 1000:1000 web/next-env.d.ts
-docker compose -f docker/compose/base.yml -f docker/compose/prod.yml run --rm web npm run build
 ```
-
-999 is the container "crawler" user "pptruser".
-
-1000 is the container "web" user "node".
 
 ### Cert
 
@@ -86,14 +74,20 @@ docker compose -f docker/compose/base.yml -f docker/compose/prod.yml up -d
 docker compose -f docker/compose/base.yml -f docker/compose/prod.yml down
 ```
 
-### Build while Running
+### Update
 
 ```
-docker compose -f docker/compose/base.yml -f docker/compose/prod.yml exec web npm run build
+git pull
+docker compose -f docker/compose/base.yml -f docker/compose/prod.yml pull
+docker compose -f docker/compose/base.yml -f docker/compose/prod.yml build
+docker compose -f docker/compose/base.yml -f docker/compose/prod.yml up -d
 ```
 
+Build a single service:
+
 ```
-docker compose -f docker/compose/base.yml -f docker/compose/prod.yml exec crawler npm run build
+docker compose -f docker/compose/base.yml -f docker/compose/prod.yml build web
+docker compose -f docker/compose/base.yml -f docker/compose/prod.yml up -d web
 ```
 
 ### Restart a Service
