@@ -24,8 +24,5 @@
   "allowScripts": {
     "puppeteer@26.2.0": true,
     "node-libcurl@5.2.0": true
-  },
-  "overrides": {
-    "tar": "^8.1.9"
   }
 }
