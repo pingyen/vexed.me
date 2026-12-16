@@ -39,17 +39,17 @@ const adIds = new Map<number, number>([
 
 const adClasses = 'max-w-[1200px] mx-auto';
 
-export default async function Page(props: { params: Promise<{ page?: string }> }) {
+export default async function Page(props: { params: Promise<{ page?: string[] }> }) {
   const params = await props.params;
   const [redis, ignoreImages, titleEndings] = await Promise.all([
     createClient({
       url: 'redis://redis'
     }).connect(),
     new Promise<Set<string>>(async resolve => {
-      resolve(new Set(JSON.parse(await readFile('./app/realtime/[page]/ignoreImages.json', 'utf8'))));
+      resolve(new Set(JSON.parse(await readFile('./app/realtime/[[...page]]/ignoreImages.json', 'utf8'))));
     }),
     new Promise<Map<string, string>>(async resolve => {
-      resolve(new Map(Object.entries(JSON.parse(await readFile('./app/realtime/[page]/titleEndings.json', 'utf8')))));
+      resolve(new Map(Object.entries(JSON.parse(await readFile('./app/realtime/[[...page]]/titleEndings.json', 'utf8')))));
     })
   ]);
 
@@ -82,7 +82,7 @@ export default async function Page(props: { params: Promise<{ page?: string }> }
     }
 
     return page;
-  })(params.page);
+  })(params.page?.[0]);
 
   const pages = (() => {
     const pages = [];
@@ -200,5 +200,11 @@ export default async function Page(props: { params: Promise<{ page?: string }> }
     </div>
   );
 };
+
+export async function generateStaticParams() {
+  return [];
+}
+
+export const dynamicParams = true;
 
 export const revalidate = 180;
