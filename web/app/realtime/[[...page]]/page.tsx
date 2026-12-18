@@ -68,21 +68,24 @@ export default async function Page(props: { params: Promise<{ page?: string[] }>
     })
   ]);
 
-  const page = ((param: string | undefined) => {
+  const page = ((param: string[] | undefined) => {
     if (param === undefined) {
       return 1;
     }
 
-    const page = parseInt(param);
+    if (param.length !== 1 ||
+        /^[1-9]\d*$/.test(param[0]) === false) {
+      notFound();
+    }
 
-    if (isNaN(page) === true ||
-        page < 1 ||
-        page > num) {
+    const page = parseInt(param[0]);
+
+    if (page > num) {
       notFound();
     }
 
     return page;
-  })(params.page?.[0]);
+  })(params.page);
 
   const pages = (() => {
     const pages = [];
