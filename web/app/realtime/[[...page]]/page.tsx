@@ -1,6 +1,5 @@
 import { readFile } from 'fs/promises';
 import { createClient } from 'redis';
-import { Fragment } from 'react';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -34,7 +33,8 @@ const adIds = new Map<number, number>([
   [80, 6332946798],
   [85, 6371229973],
   [90, 7809679994],
-  [95, 3565937386]
+  [95, 3565937386],
+  [100, 8820361999]
 ]);
 
 const adClasses = 'max-w-[1200px] mx-auto';
@@ -155,6 +155,13 @@ export default async function Page(props: { params: Promise<{ page?: string[] }>
 
   redis.disconnect();
 
+  const chunks = [];
+  const articleCount = articles.length;
+
+  for (let i = 0; i < articleCount; i += 5) {
+    chunks.push(articles.slice(i, i + 5));
+  }
+
   return (
     <div className="max-w-7xl mx-auto">
       <header className="m-3 *:inline-block">
@@ -162,27 +169,34 @@ export default async function Page(props: { params: Promise<{ page?: string[] }>
         <p className="mx-3 align-center">{`這是第 ${page} 頁，共 ${num} 頁`}</p>
       </header>
       <main>
-        {articles.map(({ url, timestamp, title, source, image, description }, index) => {
-          const adId = adIds.get(index);
-          return <Fragment key={index}>
+        {chunks.map((chunk, chunkIndex) => {
+          const adIndex = (chunkIndex + 1) * 5;
+          const adId = adIndex <= articleCount ? adIds.get(adIndex) : undefined;
+          return <div key={chunkIndex} className="xl:flex">
+            <div className="flex-1 min-w-0">
+              {chunk.map(({ url, timestamp, title, source, image, description }, index) =>
+                <a key={index} href={url} target="_blank">
+                  <article className="bg-white dark:bg-[#0d1117] m-3 p-4 border rounded-sm shadow-custom">
+                    <p>
+                      <span>{source.name}</span>
+                      <Time timestamp={timestamp} />
+                    </p>
+                    <h2 className="text-xl font-bold mt-1 mb-2 text-[#1a0dab] dark:text-[#f0f6fc] scroll-mt-14">{title}</h2>
+                    {image !== undefined &&
+                      <Img src={image} alt={title} />}
+                    {description !== undefined &&
+                      <p>{description}</p>}
+                  </article>
+                </a>)}
+            </div>
             {adId !== undefined &&
-              <Ad id={adId} classes={adClasses} />}
-            <a href={url} target="_blank">
-              <article className="bg-white dark:bg-[#0d1117] m-3 p-4 border rounded-sm shadow-custom">
-                <p>
-                  <span>{source.name}</span>
-                  <Time timestamp={timestamp} />
-                </p>
-                <h2 className="text-xl font-bold mt-1 mb-2 text-[#1a0dab] dark:text-[#f0f6fc] scroll-mt-14">{title}</h2>
-                {image !== undefined &&
-                  <Img src={image} alt={title} />}
-                {description !== undefined &&
-                  <p>{description}</p>}
-              </article>
-            </a>
-          </Fragment>
+              <aside className="xl:w-80 xl:shrink-0">
+                <div className="xl:sticky xl:top-0">
+                  <Ad id={adId} classes={adClasses} />
+                </div>
+              </aside>}
+          </div>
         })}
-        <Ad id={8820361999} classes={adClasses} />
       </main>
       <footer className="m-3">
         <ol className="text-xl [&>li]:inline-block [&>li>a]:block [&>li>a]:p-1.5">
