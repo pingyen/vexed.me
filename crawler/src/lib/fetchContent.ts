@@ -1,8 +1,61 @@
 import { Curl } from 'node-libcurl';
 import { spawn } from 'child_process';
+import { readdirSync, readFileSync } from 'fs';
 
 const puppeteerCmd = process.argv[0];
 const puppeteerPath = `${__dirname}/puppeteer`;
+
+// SIGKILL rootPid and every descendant. Puppeteer launches Chromium
+// detached (its own process group, no option to change that), so a
+// process-group kill cannot reach it; enumerate the tree via /proc
+// ppids instead, while the parent chain is still intact.
+const killProcessTree = (rootPid: number) => {
+  const children = new Map<number, number[]>();
+
+  try {
+    for (const entry of readdirSync('/proc')) {
+      if (/^\d+$/.test(entry) === false) {
+        continue;
+      }
+
+      try {
+        const stat = readFileSync(`/proc/${entry}/stat`, 'utf8');
+        // comm may contain spaces/parens; fields after the last ')'
+        // are state, ppid, ...
+        const ppid = Number(stat.slice(stat.lastIndexOf(')') + 2).split(' ')[1]);
+
+        if (children.has(ppid) === false) {
+          children.set(ppid, []);
+        }
+
+        children.get(ppid)!.push(Number(entry));
+      } catch (e) {
+        // Process exited while scanning; ignore.
+      }
+    }
+  } catch (e) {
+    // No /proc; fall through to killing the root only.
+  }
+
+  const stack = [rootPid];
+  const pids: number[] = [];
+
+  while (stack.length > 0) {
+    const pid = stack.pop()!;
+    pids.push(pid);
+    stack.push(...(children.get(pid) ?? []));
+  }
+
+  // Deepest first is not required with SIGKILL, but kill leaves
+  // before parents so nothing gets reparented mid-sweep.
+  for (const pid of pids.reverse()) {
+    try {
+      process.kill(pid, 'SIGKILL');
+    } catch (e) {
+      // Already gone.
+    }
+  }
+};
 
 const fetchContent = async (url: string, method: string | undefined) => {
   console.log('fetchContent', url, method !== undefined ? method : '');
@@ -42,8 +95,18 @@ const fetchContent = async (url: string, method: string | undefined) => {
 
       // A stuck Chromium used to hang this round forever (no timeout before).
       // Kill the child after 30s so the round can finish and the next tick can run.
+      let timedOut = false;
       const timer = setTimeout(() => {
-        proc.kill('SIGKILL');
+        timedOut = true;
+        // Kill the whole tree, not just the Node child: SIGKILLing
+        // only the child skips its browser.close() cleanup and
+        // orphans Chromium, which then leaks until the host runs
+        // out of memory.
+        if (proc.pid !== undefined) {
+          killProcessTree(proc.pid);
+        } else {
+          proc.kill('SIGKILL');
+        }
         reject(new Error(`browser fetch timeout 30s ${url}`));
       }, 30000);
 
@@ -55,11 +118,31 @@ const fetchContent = async (url: string, method: string | undefined) => {
         reject(e.message);
       });
 
-      proc.on('exit', () => {
+      proc.on('exit', (code, signal) => {
         clearTimeout(timer);
-        errs.length > 0 ?
-          reject(errs.join('\n')) :
+
+        // The timeout above already rejected; the killed child exits with
+        // empty or partial stdout, and parsing that here used to throw
+        // uncaught in this handler and crash the whole crawler.
+        if (timedOut === true) {
+          return;
+        }
+
+        if (errs.length > 0) {
+          reject(errs.join('\n'));
+          return;
+        }
+
+        if (code !== 0) {
+          reject(new Error(`browser fetch exited code=${code} signal=${signal} ${url}`));
+          return;
+        }
+
+        try {
           resolve(JSON.parse(outs.join('')));
+        } catch (e) {
+          reject(new Error(`browser fetch invalid JSON ${url}: ${(e as Error).message}`));
+        }
       });
     });
   }
