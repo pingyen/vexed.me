@@ -38,6 +38,51 @@ const fixHTML = (html: string) => html.replace(/<style[^>]*?>[\s\S]*?<\/style[^>
 
 const getExpiry = () => Date.now() / 1000 - 1296000; // 86400 * 15
 
+// Article identity from URL, ignoring the section/category segment:
+// the same article is often listed under several sections (e.g. udn
+// /news/story/7315/9958900 and /news/story/124490/9958900), and title
+// edits between crawls defeat the exact-title dedup below. Patterns
+// verified against real URLs 2026-12-24; sources without a pattern
+// (or URLs that do not match) fall back to title+description dedup.
+const articleIdentityPatterns: [RegExp, string][] = [
+  // udn and money.udn share one article ID space.
+  [/^https?:\/\/(?:money\.)?udn\.com\/(?:news|money)\/story\/\d+\/(\d+)/, 'udn'],
+  // Date+serial, ignoring the category suffix.
+  [/^https?:\/\/www\.chinatimes\.com\/[^/]+\/(\d{14})-\d+/, 'chinatimes'],
+  [/^https?:\/\/www\.ctee\.com\.tw\/news\/(\d{14})-\d+/, 'ctee'],
+  [/^https?:\/\/[^/]+\.ltn\.com\.tw\/.*\/breakingnews\/(\d+)/, 'ltn'],
+  [/^https?:\/\/www\.cna\.com\.tw\/news\/[a-z]+\/(\d+)\.aspx/, 'cna'],
+  [/^https?:\/\/news\.tvbs\.com\.tw\/(?:[^/]+\/)+(\d+)(?:[/?#]|$)/, 'tvbs'],
+  [/^https?:\/\/news\.nextapple\.com\/[^/]+\/\d+\/([0-9A-F]{32})/, 'nextapple'],
+  [/^https?:\/\/www\.mirrormedia\.mg\/story\/([^/?#]+)/, 'mirrormedia'],
+  [/^https?:\/\/news\.ttv\.com\.tw\/news\/([^/?#]+)/, 'ttv'],
+  [/^https?:\/\/www\.nownews\.com\/news\/(\d+)/, 'nownews'],
+  [/^https?:\/\/www\.storm\.mg\/article\/(\d+)/, 'storm'],
+  [/^https?:\/\/newtalk\.tw\/news\/view\/\d{4}-\d{2}-\d{2}\/(\d+)/, 'newtalk'],
+  [/^https?:\/\/www\.upmedia\.mg\/(?:[^/]+\/)+(\d+)(?:[/?#]|$)/, 'upmedia'],
+  // www has a date segment, finance does not; same ID space.
+  [/^https?:\/\/(?:www|finance)\.ettoday\.net\/news\/(?:\d+\/)?(\d+)(?:\.htm)?/, 'ettoday'],
+  [/^https?:\/\/www\.setn\.com\/news\/(\d+)/, 'setn'],
+  [/^https?:\/\/news\.pts\.org\.tw\/article\/(\d+)/, 'pts'],
+  [/^https?:\/\/www\.twreporter\.org\/a\/([^/?#]+)/, 'twreporter'],
+  // Ignoring the simp/trad suffix.
+  [/^https?:\/\/www\.bbc\.com\/zhongwen\/articles\/([a-z0-9]+)/, 'bbc'],
+  // Date+slug, ignoring the section segment.
+  [/^https?:\/\/cn\.nytimes\.com\/[^/]+\/(\d{8}\/[^/]+)/, 'nytimes']
+];
+
+const articleIdentity = (url: string): string | undefined => {
+  for (const [pattern, source] of articleIdentityPatterns) {
+    const match = url.match(pattern);
+
+    if (match !== null) {
+      return `${source}:${match[1]}`;
+    }
+  }
+
+  return undefined;
+};
+
 const decoder = new GoogleDecoder();
 
 let redis: RedisClientType;
@@ -312,6 +357,8 @@ const crawlCandidates = async () => {
 
       const urls = await redis.ZRANGE('realtime:pages', timestamp - 180, timestamp + 180, { BY: 'SCORE' });
 
+      const identity = articleIdentity(result.url) ?? articleIdentity(url);
+
       let slot = 'pages';
 
       for (const base of urls) {
@@ -323,6 +370,14 @@ const crawlCandidates = async () => {
           const description = article.description;
           article.cleanDescription = typeof description === 'string' ? cleanString(description) : undefined;
           articles.set(base, article);
+        }
+
+        const baseIdentity = articleIdentity(article.url ?? base) ?? articleIdentity(base);
+
+        if (identity !== undefined && identity === baseIdentity) {
+          console.warn('realtime dup', url, base, article, timestamp, key, image);
+          slot = 'dups';
+          break;
         }
 
         if (article.cleanTitle === cleanTitle) {
@@ -391,3 +446,4 @@ export default {
   crawlCandidates,
   expireArticles
 };
+
