@@ -49,7 +49,7 @@ export async function generateMetadata(
   const { category } = parseParams((await props.params).page);
 
   return {
-    title: category === undefined ? '台灣即時新聞' : `${category.name}即時新聞`
+    title: category === undefined ? '台灣即時新聞' : `台灣${category.name}即時新聞`
   };
 }
 
@@ -197,10 +197,10 @@ export default async function Page(props: { params: Promise<{ page?: string[] }>
   return (
     <div className="max-w-7xl mx-auto">
       <header className="m-3 *:inline-block">
-        <h1 className="mb-1 text-3xl font-bold"><Link href={basePath} className="">{category === undefined ? '台灣即時新聞' : `${category.name}即時新聞`}</Link></h1>
+        <h1 className="mb-1 text-3xl font-bold"><Link href={basePath} className="">{category === undefined ? '台灣即時新聞' : `台灣${category.name}即時新聞`}</Link></h1>
         <p className="mx-3 align-center">{`這是第 ${page} 頁，共 ${num} 頁`}</p>
       </header>
-      <nav className="m-3">
+      <nav className="mx-3 -mt-3 -mb-1">
         <ol className="text-xl [&>li]:inline-block [&>li>a]:block [&>li>a]:p-1.5">
           <li className={category === undefined ? '[&>a]:text-red-600 [&>a]:font-bold' : ''}><Link href="/realtime">全部</Link></li>
           {categories.map(item =>
