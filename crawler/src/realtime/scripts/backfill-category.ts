@@ -13,6 +13,8 @@
 //     exec crawler node dist/realtime/scripts/backfill-category.js
 // REDIS_URL overrides the default redis://redis (for local runs).
 // Maintenance script: re-run whenever classification logic changes.
+// Articles crawled before 2026-12-24 have no stored section;
+// classifyAll handles undefined section (keyword fallback).
 
 import { createClient } from 'redis';
 import { categories, classifyAll } from '../category';
@@ -49,7 +51,7 @@ import { categories, classifyAll } from '../category';
         article.source,
         article.url ?? url,
         article.title,
-        undefined,
+        article.section,
         article.description
       );
 

@@ -349,6 +349,7 @@ const crawlCandidates = async () => {
         title,
         source: key,
         categories: articleCategories,
+        section,
         image,
         description,
         cleanTitle,
@@ -451,4 +452,5 @@ export default {
   crawlCandidates,
   expireArticles
 };
+
 
