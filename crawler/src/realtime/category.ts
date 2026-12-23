@@ -60,8 +60,37 @@ const udnCate: { [id: string]: Category } = {
   '7241': 'finance', '7239': 'finance', '7238': 'finance',
   '7240': 'finance', '121591': 'finance',
   // 運動
-  '7001': 'sports', '7005': 'sports', '7003': 'sports'
+  '7001': 'sports', '7005': 'sports', '7003': 'sports',
+  // Verified 2026-12-24 from backfill unknown-code log, via each
+  // article's articleSection (see README table):
+  // 股市 / 產經 -> 財經
+  '7252': 'finance', '7255': 'finance', '10103': 'finance',
+  '123006': 'finance', '7243': 'finance', '6644': 'finance',
+  // 全球 / 兩岸 -> 國際
+  '7332': 'world', '125066': 'world', '125094': 'world',
+  '124068': 'world', '7225': 'world',
+  // 運動
+  '6999': 'sports', '7002': 'sports', '122629': 'sports',
+  '7227': 'sports',
+  // 社會
+  '7317': 'society', '124127': 'society', '6639': 'society',
+  // 生活 / 文教 / Oops
+  '7470': 'life', '6649': 'life', '124378': 'life', '121484': 'life',
+  '6929': 'life', '6904': 'life', '6925': 'life', '6939': 'life',
+  '120910': 'life', '120914': 'life', '120915': 'life',
+  // 要聞 -> 政治
+  '125092': 'politics', '125096': 'politics'
+  // 評論 (123296, 7340, 7339, 7338, 11091): deliberately unmapped,
+  // keyword fallback decides; see udnOpinionCate below.
 };
+
+// udn 評論 (opinion) cate IDs, verified 2026-12-24. Deliberately
+// unmapped like chinatimes opinion columns: content spans politics
+// and other topics, so title keywords decide. Listed only to keep
+// them out of the unknown-code log.
+const udnOpinionCate = new Set([
+  '123296', '7340', '7339', '7338', '11091'
+]);
 
 // chinatimes.com/...-{code} slug suffix, e.g. -260407.
 const chinatimesCode: { [code: string]: Category } = {
@@ -74,7 +103,10 @@ const chinatimesCode: { [code: string]: Category } = {
   '260405': 'life',
   '260408': 'world',    // 國際
   '260409': 'world',    // 兩岸
-  '260403': 'sports'
+  '260403': 'sports',
+  '260418': 'life',  // 健康 (verified 2026-12-24)
+  '260812': 'life',  // 歷史 (verified 2026-12-24)
+  '260412': 'finance' // 科技 (verified 2026-12-24)
   // 2621xx 言論: deliberately unmapped, keyword fallback decides.
 };
 
@@ -89,7 +121,8 @@ const cnaCode: { [code: string]: Category } = {
   amov: 'entertainment',
   aspt: 'sports',
   ahel: 'life',
-  acul: 'life'
+  acul: 'life',
+  ait: 'finance' // 科技 (verified 2026-12-24)
 };
 
 const sectionName: { [name: string]: Category } = {
@@ -117,7 +150,8 @@ const articleSection: { [name: string]: Category } = {
   '影劇': 'entertainment',
   '體育': 'sports', '運動': 'sports',
   '生活': 'life', '健康': 'life', '文教': 'life', '旅遊': 'life',
-  '汽車': 'life', '文化': 'life', '時尚': 'life', 'Oops': 'life'
+  '汽車': 'life', '文化': 'life', '時尚': 'life', 'Oops': 'life',
+  '品味': 'life'
 };
 
 const keywords: [Category, RegExp][] = [
@@ -137,7 +171,28 @@ const moneyUdnCate = new Set([
   '5599', '5601', '5603', '5607', '5612', '5613', '5616', '5618',
   '5621', '5636', '5637', '5648', '5710', '6721', '7307', '7843',
   '10869', '11074', '11112', '12040', '12987',
-  '122328', '123398', '123828'
+  '122328', '123398', '123828',
+  // Verified 2026-12-24 from backfill unknown-code log (section names
+  // in README table). 商情/專題/活動/OFF學 stay finance under the
+  // whole-site rule; 品味 codes are in moneyUdnTasteCate below.
+  '122331', '11113', '5739', '124067', '122979', '11994',
+  '6710', '10871', '122376', '5629', '5628', '10511',
+  '122381', '5944', '5638', '6092', '5640', '11800',
+  '6722', '5723', '11799', '5635', '12509', '123882',
+  '122377', '122375', '124480', '12276', '5721', '5735',
+  '123397', '124921', '5604', '11162', '5720', '5722',
+  '5639', '123057', '123060', '123058', '5930', '5724',
+  '124512', '120601', '8543', '10664', '5676', '122332',
+  '122337', '5950', '123669', '125086', '124316', '120769',
+  '123790', '123668', '125079', '11038', '125098'
+]);
+
+// money.udn.com 品味 (lifestyle) cate IDs, verified 2026-12-24:
+// fashion/food/arts content, not finance. Like 5648 熱門話題 they
+// bypass whole-site finance and classify via articleSection
+// （品味 -> life) / keywords.
+const moneyUdnTasteCate = new Set([
+  '123057', '123060', '123058', '123669', '123668'
 ]);
 
 // Log each unknown category code once per process, so new sections
@@ -188,7 +243,7 @@ const classify = (
   const isMoneyUdnHotTopic =
     host === 'money.udn.com' &&
     segments[0] === 'money' && segments[1] === 'story' &&
-    segments[2] === '5648';
+    (segments[2] === '5648' || moneyUdnTasteCate.has(segments[2]));
 
   if (isMoneyUdnHotTopic === false &&
       (source === 'money-udn' || source === 'ctee' ||
@@ -215,7 +270,9 @@ const classify = (
       return category;
     }
 
-    logUnknownCode('udn', segments[2], url);
+    if (udnOpinionCate.has(segments[2]) === false) {
+      logUnknownCode('udn', segments[2], url);
+    }
   } else if (host.endsWith('chinatimes.com') === true) {
     const match = parsed.pathname.match(/-(\d{6})\d*$/);
     const category = match === null ? undefined : chinatimesCode[match[1]];
