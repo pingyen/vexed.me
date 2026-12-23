@@ -188,7 +188,10 @@ const moneyUdnCate = new Set([
   '5639', '123057', '123060', '123058', '5930', '5724',
   '124512', '120601', '8543', '10664', '5676', '122332',
   '122337', '5950', '123669', '125086', '124316', '120769',
-  '123790', '123668', '125079', '11038', '125098'
+  '123790', '123668', '125079', '11038', '125098',
+  // 10860 商情 (verified 2026-12-24; missed in the batch above,
+  // surfaced again in the next backfill log). Stays finance.
+  '10860'
 ]);
 
 // money.udn.com 品味 (lifestyle) cate IDs, verified 2026-12-24:
@@ -416,4 +419,5 @@ const classifyAll = (
 
 export { classifyAll };
 export default classify;
+
 
