@@ -10,12 +10,12 @@
 // stale memberships do not survive a reclassification. Run inside the
 // crawler container after deploy:
 //   docker compose -f docker/compose/base.yml -f docker/compose/prod.yml \
-//     exec crawler node dist/realtime/backfill-category.js
+//     exec crawler node dist/realtime/scripts/backfill-category.js
 // REDIS_URL overrides the default redis://redis (for local runs).
-// Delete this file again in a follow-up commit once it has run.
+// Maintenance script: re-run whenever classification logic changes.
 
 import { createClient } from 'redis';
-import { categories, classifyAll } from './category';
+import { categories, classifyAll } from '../category';
 
 (async () => {
   const redis = createClient({
