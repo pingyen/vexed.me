@@ -10,7 +10,8 @@ import { GoogleDecoder } from 'google-news-url-decoder';
 interface SourceXML {
   url: string,
   selectors: { [key: string]: string },
-  pathnamePrefixes: string[]
+  pathnamePrefixes: string[],
+  pathnameSuffixes?: string[]
 };
 
 interface Source {
@@ -126,7 +127,9 @@ const gatherUrls = async () => {
             const url = new URL(textContent);
             const pathname = url.pathname;
 
-            if (pathname === '/' || xml.pathnamePrefixes.some(item => pathname.startsWith(item)) === false) {
+            if (pathname === '/' || xml.pathnamePrefixes.some(item => pathname.startsWith(item)) === false ||
+                (xml.pathnameSuffixes !== undefined &&
+                 xml.pathnameSuffixes.some(item => pathname.endsWith(item)) === false)) {
               /* console.warn('realtime pathname mismatch', key, xml, url); */
               continue;
             }

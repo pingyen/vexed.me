@@ -342,7 +342,10 @@
           "date": "publication_date"
         },
         "pathnamePrefixes": [
-          "/zhongwen/trad/"
+          "/zhongwen/articles/"
+        ],
+        "pathnameSuffixes": [
+          "/trad"
         ]
       },
       {
@@ -353,7 +356,10 @@
           "date": "publication_date"
         },
         "pathnamePrefixes": [
-          "/zhongwen/trad/"
+          "/zhongwen/articles/"
+        ],
+        "pathnameSuffixes": [
+          "/trad"
         ]
       },
       {
@@ -364,7 +370,10 @@
           "date": "publication_date"
         },
         "pathnamePrefixes": [
-          "/zhongwen/trad/"
+          "/zhongwen/articles/"
+        ],
+        "pathnameSuffixes": [
+          "/trad"
         ]
       }
     ],
