@@ -138,7 +138,7 @@ const sectionName: { [name: string]: Category } = {
   entertainment: 'entertainment', ent: 'entertainment',
   sports: 'sports', sport: 'sports',
   life: 'life', lifestyle: 'life', health: 'life', cars: 'life',
-  travel: 'life', novelty: 'life', gadget: 'life', tech: 'life',
+  travel: 'life', gadget: 'life', tech: 'finance', // tech/novelty: 2026-12-24 audit (Anthropic is not life; novelty unmapped)
   culture: 'life', art: 'life'
 };
 
@@ -159,11 +159,11 @@ const articleSection: { [name: string]: Category } = {
 };
 
 const keywords: [Category, RegExp][] = [
-  ['sports', /棒球|籃球|足球|網球|羽球|桌球|高爾夫|奧運|亞運|世足|中職|職棒|TPBL|NBA|MLB|選手|球員|教練|聯賽|冠軍賽|金牌|馬拉松/],
-  ['entertainment', /藝人|歌手|演員|偶像|女團|男團|演唱會|專輯|電影|影集|戲劇|綜藝|票房|頒獎|金曲|金馬|金鐘|緋聞|戀情|離婚|結婚|懷孕|粉絲|應援|見面會|寫真|直播主|網紅/],
-  ['finance', /台股|股市|股價|漲停|跌停|外資|投信|自營商|台積電|聯準會|升息|降息|利率|匯率|新台幣|美元|日圓|房價|房市|房貸|信貸|存款|ETF|基金|債券|期貨|營收|財報|獲利|股東|上市|上櫃|金管會|央行|通膨|GDP|出口|進口|關稅|晶片|半導體|AI|輝達|蘋果|特斯拉/],
-  ['politics', /總統|副總統|行政院|立法院|立委|議員|市長|縣長|選舉|罷免|公投|政黨|民進黨|國民黨|民眾黨|藍白|綠營|藍營|內閣|部長|國防|軍購|兩岸|陸委會|外交|憲法|修法|法案|議長|副議長|黨團|候選人|民調/],
-  ['world', /美國|中國|日本|韓國|俄羅斯|烏克蘭|以色列|歐盟|英國|法國|德國|印度|川普|拜登|習近平|普丁|戰爭|飛彈|核武|聯合國|世衛|WHO|地震.*(日本|印尼|土耳其|菲律賓)/],
+  ['sports', /棒球|籃球|足球|網球|羽球|桌球|高爾夫|奧運|亞運|世足|中職|職棒|TPBL|NBA|MLB|選手|球員|(?<!整理)教練|聯賽|冠軍賽|(?<!免死)(?<!順)金牌|馬拉松/],
+  ['entertainment', /藝人|歌手|演員|偶像|女團|男團|演唱會|專輯|電影|影集|戲劇|綜藝|票房|金曲|金馬|金鐘|緋聞|戀情|離婚|結婚|懷孕|粉絲|應援|見面會|寫真|直播主/],
+  ['finance', /美股|台股|股市|股價|漲停|跌停|外資|投信|自營商|台積電|聯準會|升息|降息|利率|匯率|新台幣|美元|日圓|房價|房市|房貸|信貸|存款|ETF|基金|債券|期貨|營收|財報|獲利|股東|上市|上櫃|金管會|央行|通膨|GDP|出口|進口|關稅|晶片|半導體|AI|輝達|蘋果|特斯拉/],
+  ['politics', /總統|副總統|行政院|立法院|立委|議員|市長|縣長|選舉|罷免|公投|政黨|民進黨|國民黨|民眾黨|藍白|綠營|藍營|內閣|部長|國防|軍購|共機|國軍|授階|兩岸|陸委會|外交|憲法|修法|法案|議長|副議長|黨團|候選人|民調/],
+  ['world', /美國|中國|日本|韓國(?!瑜)|俄羅斯|烏克蘭|以色列|歐盟|英國|法國|德國|印度|川普|拜登|習近平|普丁|戰爭|飛彈|核武|聯合國|世衛|WHO|地震.*(日本|印尼|土耳其|菲律賓)/],
   ['society', /車禍|火災|命案|殺人|兇嫌|嫌犯|警方|警察|檢方|法院|判決|羈押|交保|起訴|詐騙|毒品|酒駕|墜樓|溺水|失蹤|救援|消防|颱風|豪雨|淹水|土石流|停電|爆炸|倒塌|弊案|貪汙|受賄|性侵|家暴|虐童|工安|職災/],
   ['life', /天氣|氣溫|冷氣團|寒流|下雨|彩券|樂透|今彩|威力彩|大樂透|刮刮樂|健康|醫師|醫院|疫苗|流感|新冠|癌症|飲食|美食|餐廳|旅遊|景點|飯店|機票|高鐵|台鐵|捷運|公車|油價|電價|水費|學測|指考|大學|學校|教育|寵物|貓|狗|星座|運勢|節慶|春節|聖誕|跨年/]
 ];
@@ -202,6 +202,14 @@ const moneyUdnTasteCate = new Set([
   '123057', '123060', '123058', '123669', '123668'
 ]);
 
+// money.udn.com cate IDs that bypass whole-site finance (2026-12-24
+// audit): 5648 熱門話題 and 品味 above, plus 5599 國際 / 7307 國內 /
+// 5603 兩岸, whose content is often pure international/domestic
+// politics. They classify via articleSection/keywords instead.
+const moneyUdnBypassCate = new Set([
+  '5648', '5599', '7307', '5603', ...moneyUdnTasteCate
+]);
+
 // Log each unknown category code once per process, so new sections
 // surface in crawler logs without spamming per article. Grep for
 // "unknown category code" to audit; add verified codes to the tables.
@@ -226,7 +234,7 @@ const byKeywords = (title: string): Category | undefined => {
   return undefined;
 };
 
-const classify = (
+const classifyPrimary = (
   source: string,
   url: string,
   title: string,
@@ -250,7 +258,7 @@ const classify = (
   const isMoneyUdnHotTopic =
     host === 'money.udn.com' &&
     segments[0] === 'money' && segments[1] === 'story' &&
-    (segments[2] === '5648' || moneyUdnTasteCate.has(segments[2]));
+    moneyUdnBypassCate.has(segments[2]);
 
   if (isMoneyUdnHotTopic === false &&
       (source === 'money-udn' || source === 'ctee' ||
@@ -315,9 +323,10 @@ const classify = (
       return 'life';
     }
 
-    if (host.startsWith('def.') === true) {
-      return 'politics';
-    }
+    // def.ltn.com.tw （軍武） is not whole-site politics (2026-12-24
+    // audit: foreign military stories are world). Fall through to
+    // articleSection/keywords: 共機/國軍/授階 -> politics via
+    // keywords, foreign forces -> world.
 
     const category = sectionName[segments[1]];
 
@@ -333,7 +342,7 @@ const classify = (
     }
   } else if (host.endsWith('mirrormedia.mg') === true) {
     // Slug desk codes: ent/fin/bus carry meaning; edi does not.
-    const match = parsed.pathname.match(/-(?:\d+)?(ent|fin|bus)-/);
+    const match = parsed.pathname.match(/-(?:\d+)?(ent|fin|bus)(?:-|\d)/); // fin004 slug form, 2026-12-24 audit
 
     if (match !== null) {
       return match[1] === 'ent' ? 'entertainment' : 'finance';
@@ -363,6 +372,25 @@ const classify = (
   return byKeywords(title);
 };
 
+// Society-primary council-speaker election stories are politics
+// (2026-12-24 audit: ltn society / cna aloc / udn local codes carry
+// 議長選舉 into society). Keyword override of the URL signal,
+// deliberately narrow: 議長/副議長 in the title only.
+const classify = (
+  source: string,
+  url: string,
+  title: string,
+  section?: string
+): Category | undefined => {
+  const primary = classifyPrimary(source, url, title, section);
+
+  if (primary === 'society' && /議長|副議長/.test(title) === true) {
+    return 'politics';
+  }
+
+  return primary;
+};
+
 // Topic labels, matched against title and description. Tuned on the
 // 2026-12-23 1,000-article sample (title hits): ai 46 (4.6%),
 // weather 17 (1.7%), military 12 (1.2%), property 14 (1.4%),
@@ -387,13 +415,31 @@ const classify = (
 //   退出國民黨/退出國家隊； border crossings only tag in the
 //   statistics phrasing 出入境/入境人次/出境人次， not 限制出境
 //   (a bail condition in court reporting).
-const topicKeywords: [Category, RegExp][] = [
+// Description matching is tiered (2026-12-24 audit of 200 articles
+// per category): description-only precision was weather 28%,
+// travel 32%, health 37%, property 43%, ai ~50%, military 69%.
+// Venue/metaphor words therefore match title only; unambiguous
+// words may match description. ai is title-only (page shrinks
+// ~90 -> ~30 pages, precision up). military keeps full description
+// matching (defense mentions are usually real). A regex fixes from
+// the same audit are inline (substring/institution exclusions).
+const topicKeywords: [Category, RegExp, RegExp?][] = [
   ['ai', /(?<![A-Za-z])AI(?![A-Za-z])|AIoT|AIPC|人工智慧|ChatGPT|OpenAI|Anthropic|Claude|Gemini|Copilot|DeepSeek|Grok|大語言模型|(?<![A-Za-z])LLM(?![A-Za-z])|生成式|機器學習|深度學習|輝達|NVIDIA|黃仁勳/i],
-  ['weather', /天氣|氣溫|冷氣團|寒流|颱風|豪雨|地震|氣象|降雨|低溫|高溫|梅雨|鋒面|紫外線|空氣品質|下雨|回暖|降溫|熱浪|焚風|東北季風|西南氣流|雷陣雨|冰雹|下雪|積雪|濃霧|土石流|淹水|乾旱|水情|冷空氣|急凍|轉冷|轉雨|大雪|降雪/],
-  ['military', /軍購|國防|飛彈|戰機|軍艦|共軍|國軍|潛艦|解放軍|海巡|軍方|坦克|戰車|航母|航空母艦|驅逐艦|巡防艦|戰鬥機|轟炸機|核武|空襲|轟炸|侵台|犯台|武統|軍演|漢光|兵役|徵兵|軍備|共機(?!構)|共艦|戰備警巡|海峽中線|軍費|艦隊|防空/],
-  ['property', /房價|房市|房貸|買房|賣房|預售屋|新成屋|中古屋|租金|租屋|建商|都更|危老|實價登錄|法拍|地價|豪宅|透天|套房|房東|房客|包租|社會住宅|社宅|囤房|炒房|打房|限貸|首購|換屋|成屋|建案|推案|餘屋|空屋|商辦|廠辦|不動產|房仲|每坪|坪數|工業土地|農地/],
-  ['health', /醫師|疫苗|流感|新冠|癌症|養生|失智|憂鬱|減肥|膽固醇|血壓|糖尿病|中醫|牙醫|健保|藥物|手術|住院|急診|門診|診所|藥局|藥師|醫護|疫情|防疫|篩檢|營養師|保健食品|食安|過敏|氣喘|心臟病|中風|腫瘤|化療|復健|焦慮|失眠|骨折|骨質疏鬆|抗生素|處方藥|避孕藥|心梗|近視/],
-  ['travel', /旅遊|景點|飯店|機票|(?<!退)出國|旅行|觀光(?!局)|民宿|溫泉|夜市|旅館|度假|自由行|旅行社|導遊|遊客|郵輪|遊輪|露營|登山|步道|賞櫻|賞楓|花火節|燈會|台灣好行|旅次|出入境|入境人次|出境人次|簽證/]
+  ['weather',
+    /天氣|氣溫|冷氣團|寒流|颱風(?!戰機)|豪雨|地震|(?<!新)氣象(?!更新)|降雨|低溫|高溫|梅雨|鋒面|(?<!深)紫外線|空氣品質|下雨|回暖|降溫|熱浪|焚風|東北季風|西南氣流|雷陣雨|冰雹|下雪|積雪|濃霧|土石流|淹水|乾旱|(?<!漏)水情|冷空氣|急凍|轉冷|轉雨|大雪(?!山)|降雪/,
+    /冷氣團|寒流|颱風(?!戰機)|豪雨|地震|(?<!新)氣象(?!更新)|降雨|梅雨|鋒面|(?<!深)紫外線|空氣品質|下雨|熱浪|焚風|東北季風|西南氣流|雷陣雨|冰雹|下雪|積雪|濃霧|土石流|淹水|乾旱|冷空氣|大雪(?!山)|降雪/],
+  ['military',
+    /軍購|國防(?!產業發展協會|委員會)|飛彈|(?<!參)戰機|軍艦|共軍|國軍|潛艦|解放軍|海巡|軍方|坦克|戰車|航母|航空母艦|驅逐艦|巡防艦|戰鬥機|轟炸機|核武|空襲|轟炸|侵台|犯台|武統|軍演(?!藝)|漢光|兵役|徵兵|軍備|共機(?!構)|共艦|戰備警巡|海峽中線|(?<!擴)軍費|艦隊|防空(?!污)/,
+    /軍購|國防(?!產業發展協會|委員會)|飛彈|(?<!參)戰機|軍艦|共軍|國軍|潛艦|解放軍|海巡|軍方|坦克|戰車|航母|航空母艦|驅逐艦|巡防艦|戰鬥機|轟炸機|核武|空襲|轟炸|侵台|犯台|武統|軍演(?!藝)|漢光|兵役|徵兵|軍備|共機(?!構)|共艦|戰備警巡|海峽中線|(?<!擴)軍費|艦隊|防空(?!污)/],
+  ['property',
+    /(?<!平均)房價|房市|房貸|買房|賣房|預售屋|新成屋|中古屋|租金|租屋|建商|(?<!各國)(?<!年度)都更|危老|實價登錄|法拍|地價|豪宅|透天|套房|房東|房客|包租|社會住宅|社宅|囤房|炒房|打房|限貸|首購|換屋|成屋|建案|推案|餘屋|空屋|商辦|廠辦|不動產(?!、廠房及設備)|房仲|每坪|坪數|工業土地|農地/,
+    /(?<!平均)房價|房市|房貸|買房|賣房|預售屋|新成屋|中古屋|租金|建商|(?<!各國)(?<!年度)都更|危老|實價登錄|法拍|地價|豪宅|透天|包租|社會住宅|社宅|囤房|炒房|打房|限貸|首購|換屋|成屋|建案|推案|餘屋|空屋|商辦|廠辦|不動產(?!、廠房及設備)|房仲|每坪|坪數|工業土地|農地/],
+  ['health',
+    /醫師|疫苗|流感|新冠|癌症|養生|失智|憂鬱|減肥|膽固醇|血壓|糖尿病|中醫|牙醫|健保|藥物|手術|住院|急診|門診|診所|藥局|藥師|醫護|疫情|(?<!動植物)(?<!動物保護)防疫|篩檢|營養師|保健食品|食安|過敏|氣喘|心臟病|(?<![集赴])中風|腫瘤|化療|復健|焦慮症|失眠|骨折|骨質疏鬆|抗生素|處方藥|避孕藥|心梗|近視/,
+    /醫師|疫苗|流感|新冠|癌症|養生|失智|憂鬱|減肥|膽固醇|血壓|糖尿病|中醫|牙醫|健保|藥物|手術|急診|門診|診所|藥局|藥師|醫護|疫情|(?<!動植物)(?<!動物保護)防疫|篩檢|營養師|保健食品|食安|過敏|氣喘|心臟病|(?<![集赴])中風|腫瘤|化療|復健|焦慮症|失眠|骨折|骨質疏鬆|抗生素|處方藥|避孕藥|心梗|近視/],
+  ['travel',
+    /旅遊|景點|飯店|機票|(?<!退)(?<!不用)(?<!不必)出國(?!光)|旅行|觀光(?!局|股|餐飲|集團|處|旅遊局)|民宿|溫泉|夜市|旅館|度假|自由行|旅行社|導遊|遊客|郵輪|遊輪|露營|登山|步道|賞櫻|賞楓|花火節|燈會|台灣好行|旅次|出入境|入境人次|出境人次|簽證/,
+    /旅遊|景點|機票|(?<!退)(?<!不用)(?<!不必)出國(?!光)|旅行|民宿|溫泉|夜市|度假|自由行|旅行社|導遊|遊客|郵輪|遊輪|露營|賞櫻|賞楓|花火節|燈會|台灣好行|旅次|出入境|入境人次|出境人次|簽證/]
 ];
 
 // Primary category first, then topic labels; empty when nothing
@@ -412,19 +458,48 @@ const classifyAll = (
     result.push(primary);
   }
 
-  for (const [label, pattern] of topicKeywords) {
-    // Travel readers want leisure information; a politics-primary
-    // article mentioning travel is policy, scandal, or cross-strait
-    // maneuvering, so it never joins the travel page. Other labels
-    // keep overlapping their primary (military/politics, AI/finance).
-    if (label === 'travel' && primary === 'politics') {
+  for (const [label, titlePattern, descriptionPattern] of topicKeywords) {
+    const titleMatch = titlePattern.test(title);
+    const descriptionMatch =
+      descriptionPattern !== undefined && description !== undefined &&
+      descriptionPattern.test(description);
+    const descriptionOnly = titleMatch === false && descriptionMatch === true;
+
+    if (titleMatch === false && descriptionMatch === false) {
       continue;
     }
 
-    if (pattern.test(title) === true ||
-        (description !== undefined && pattern.test(description) === true)) {
-      result.push(label);
+    // Suppression rules (2026-12-24 audit, sample evidence in
+    // report): a topic label never joins certain primaries where
+    // the mention is venue/policy/crime-scene noise. Travel readers
+    // want leisure information; politics/sports/society primaries
+    // mentioning travel are policy, venues, or incidents.
+    // military/politics and ai/finance keep overlapping by design.
+    if (label === 'travel' &&
+        (primary === 'politics' || primary === 'sports' ||
+         (primary === 'society' && descriptionOnly === true))) {
+      continue;
     }
+
+    if (label === 'health' &&
+        (primary === 'politics' || primary === 'sports' ||
+         (primary === 'entertainment' && descriptionOnly === true))) {
+      continue;
+    }
+
+    if (label === 'weather' && primary === 'finance' &&
+        descriptionOnly === true) {
+      continue;
+    }
+
+    // Property venue words （套房/房客/租屋/房東） in a society-primary
+    // story are a crime/fire scene, not real estate (2026-12-24).
+    if (label === 'property' && primary === 'society' &&
+        /房價|房市|房貸|買房|賣房|預售屋|新成屋|中古屋|租金|建商|都更|危老|實價登錄|法拍|地價|豪宅|透天|包租|社會住宅|社宅|囤房|炒房|打房|限貸|首購|換屋|成屋|建案|推案|餘屋|空屋|商辦|廠辦|不動產|房仲|每坪|坪數|工業土地|農地/.test(title) === false) {
+      continue;
+    }
+
+    result.push(label);
   }
 
   return result;
