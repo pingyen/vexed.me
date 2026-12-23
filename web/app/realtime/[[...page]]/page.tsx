@@ -15,8 +15,21 @@ const categories = [
   { slug: 'world', name: '國際' },
   { slug: 'entertainment', name: '娛樂' },
   { slug: 'sports', name: '體育' },
-  { slug: 'life', name: '生活' }
+  { slug: 'life', name: '生活' },
+  { slug: 'ai', name: 'AI' }
 ];
+
+// Shared by <title> and <h1>. Latin-script category names get spaces
+// at the Chinese/English boundary: 台灣 AI 即時新聞.
+const pageTitle = (category: { slug: string, name: string } | undefined): string => {
+  if (category === undefined) {
+    return '台灣即時新聞';
+  }
+
+  return /[A-Za-z]/.test(category.name) === true
+    ? `台灣 ${category.name} 即時新聞`
+    : `台灣${category.name}即時新聞`;
+};
 
 const parseParams = (
   param: string[] | undefined
@@ -49,7 +62,7 @@ export async function generateMetadata(
   const { category } = parseParams((await props.params).page);
 
   return {
-    title: category === undefined ? '台灣即時新聞' : `台灣${category.name}即時新聞`
+    title: pageTitle(category)
   };
 }
 
@@ -197,7 +210,7 @@ export default async function Page(props: { params: Promise<{ page?: string[] }>
   return (
     <div className="max-w-7xl mx-auto">
       <header className="m-3 *:inline-block">
-        <h1 className="mb-1 text-3xl font-bold"><Link href={basePath} className="">{category === undefined ? '台灣即時新聞' : `台灣${category.name}即時新聞`}</Link></h1>
+        <h1 className="mb-1 text-3xl font-bold"><Link href={basePath} className="">{pageTitle(category)}</Link></h1>
         <p className="mx-3 align-center">{`這是第 ${page} 頁，共 ${num} 頁`}</p>
       </header>
       <nav className="mx-3 -mt-3 -mb-1">
@@ -261,3 +274,4 @@ export async function generateStaticParams() {
 export const dynamicParams = true;
 
 export const revalidate = 180;
+

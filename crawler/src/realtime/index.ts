@@ -1,7 +1,7 @@
 import { RedisClientType } from 'redis';
 import sources from './sources.json';
 import fetchContent from '../lib/fetchContent';
-import classify, { categories } from './category';
+import { categories, classifyAll } from './category';
 import { JSDOM, type DOMWindow } from 'jsdom';
 
 // @ts-expect-error
@@ -338,7 +338,7 @@ const crawlCandidates = async () => {
         document.querySelector('meta[property="article:section"]')?.getAttribute('content') ??
         undefined;
 
-      const category = classify(key, result.url, title, section);
+      const articleCategories = classifyAll(key, result.url, title, section, description);
 
       const cleanTitle = cleanString(title);
       const cleanDescription = typeof description === 'string' ? cleanString(description) : description;
@@ -348,7 +348,7 @@ const crawlCandidates = async () => {
         url: result.url,
         title,
         source: key,
-        category,
+        categories: articleCategories,
         image,
         description,
         cleanTitle,
@@ -401,11 +401,13 @@ const crawlCandidates = async () => {
         value: url
       });
 
-      if (slot === 'pages' && category !== undefined) {
-        redis.ZADD(`realtime:pages:${category}`, {
-          score: timestamp,
-          value: url
-        });
+      if (slot === 'pages') {
+        for (const category of articleCategories) {
+          redis.ZADD(`realtime:pages:${category}`, {
+            score: timestamp,
+            value: url
+          });
+        }
       }
 
       redis.HDEL('realtime:candidates', url);

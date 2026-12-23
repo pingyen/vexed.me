@@ -1,8 +1,12 @@
 // Category classification for realtime articles.
 //
-// Seven categories, decided 2026-12-23 (地方 merged into 社會):
+// Seven primary categories, decided 2026-12-23 (地方 merged into 社會):
 //   finance 財經, politics 政治, society 社會, world 國際,
 //   entertainment 娛樂, sports 體育, life 生活
+// Plus ai as a second label (2026-12-24): an article keeps its primary
+// category and additionally joins the AI page when its title or
+// description matches AI keywords. classify() returns the primary
+// category only; classifyAll() returns primary + topic labels.
 //
 // Signal priority:
 //   1. Whole-site finance sources (money-udn, ctee, ettoday finance),
@@ -22,11 +26,13 @@
 
 export type Category =
   'finance' | 'politics' | 'society' | 'world' |
-  'entertainment' | 'sports' | 'life';
+  'entertainment' | 'sports' | 'life' | 'ai';
 
+// All category pages, primary categories plus topic labels. Used for
+// expiry cleanup of realtime:pages:{category} sets.
 export const categories: Category[] = [
   'finance', 'politics', 'society', 'world',
-  'entertainment', 'sports', 'life'
+  'entertainment', 'sports', 'life', 'ai'
 ];
 
 // udn.com/news/story/{cateId}/... — verified 2026-12-23 via articleSection.
@@ -293,4 +299,38 @@ const classify = (
   return byKeywords(title);
 };
 
+// AI topic label, matched against title and description. Pure AI topic
+// only: 台積電/晶片/半導體 alone do not tag AI without AI context, and
+// bare "AI" must not be part of a longer Latin word (but AI電源，
+// AI ASIC, AI 股 all count). Sampled 2026-12-23: 46/1,000 titles
+// (4.6%), all genuinely AI-topic on inspection.
+const aiKeywords =
+  /(?<![A-Za-z])AI(?![A-Za-z])|AIoT|AIPC|人工智慧|ChatGPT|OpenAI|Anthropic|Claude|Gemini|Copilot|DeepSeek|Grok|大語言模型|(?<![A-Za-z])LLM(?![A-Za-z])|生成式|機器學習|深度學習|輝達|NVIDIA|黃仁勳/i;
+
+// Primary category first, then topic labels; empty when nothing
+// matches (article stays in the main list only).
+const classifyAll = (
+  source: string,
+  url: string,
+  title: string,
+  section?: string,
+  description?: string
+): Category[] => {
+  const result: Category[] = [];
+  const primary = classify(source, url, title, section);
+
+  if (primary !== undefined) {
+    result.push(primary);
+  }
+
+  if (aiKeywords.test(title) === true ||
+      (description !== undefined && aiKeywords.test(description) === true)) {
+    result.push('ai');
+  }
+
+  return result;
+};
+
+export { classifyAll };
 export default classify;
+
