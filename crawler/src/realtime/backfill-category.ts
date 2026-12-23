@@ -1,8 +1,9 @@
 // One-off backfill: recompute categories for articles already in Redis
 // and populate the realtime:pages:{category} sorted sets. Re-added
-// 2026-12-24 for the AI second label: migrates the legacy `category`
-// string field to the `categories` array and adds AI tags to the
-// existing 15-day backlog, so /realtime/ai launches populated.
+// 2026-12-24 for topic second labels (ai, weather, military,
+// property, health, travel): migrates the legacy `category` string
+// field to the `categories` array and adds topic tags to the existing
+// 15-day backlog, so the topic pages launch populated.
 //
 // Idempotent: safe to re-run. Each article is removed from every
 // category set before being re-added to its current categories, so

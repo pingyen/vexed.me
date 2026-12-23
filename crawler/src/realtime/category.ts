@@ -3,10 +3,12 @@
 // Seven primary categories, decided 2026-12-23 (地方 merged into 社會):
 //   finance 財經, politics 政治, society 社會, world 國際,
 //   entertainment 娛樂, sports 體育, life 生活
-// Plus ai as a second label (2026-12-24): an article keeps its primary
-// category and additionally joins the AI page when its title or
-// description matches AI keywords. classify() returns the primary
-// category only; classifyAll() returns primary + topic labels.
+// Plus topic labels as second labels (ai 2026-12-24; weather 氣象,
+// military 軍事, property 房產, health 健康, travel 旅遊 same day):
+// an article keeps its primary category and additionally joins each
+// topic page whose keywords match its title or description.
+// classify() returns the primary category only; classifyAll() returns
+// primary + topic labels.
 //
 // Signal priority:
 //   1. Whole-site finance sources (money-udn, ctee, ettoday finance),
@@ -26,13 +28,15 @@
 
 export type Category =
   'finance' | 'politics' | 'society' | 'world' |
-  'entertainment' | 'sports' | 'life' | 'ai';
+  'entertainment' | 'sports' | 'life' | 'ai' |
+  'weather' | 'military' | 'property' | 'health' | 'travel';
 
 // All category pages, primary categories plus topic labels. Used for
 // expiry cleanup of realtime:pages:{category} sets.
 export const categories: Category[] = [
   'finance', 'politics', 'society', 'world',
-  'entertainment', 'sports', 'life', 'ai'
+  'entertainment', 'sports', 'life', 'ai',
+  'weather', 'military', 'property', 'health', 'travel'
 ];
 
 // udn.com/news/story/{cateId}/... — verified 2026-12-23 via articleSection.
@@ -356,13 +360,33 @@ const classify = (
   return byKeywords(title);
 };
 
-// AI topic label, matched against title and description. Pure AI topic
-// only: 台積電/晶片/半導體 alone do not tag AI without AI context, and
-// bare "AI" must not be part of a longer Latin word (but AI電源，
-// AI ASIC, AI 股 all count). Sampled 2026-12-23: 46/1,000 titles
-// (4.6%), all genuinely AI-topic on inspection.
-const aiKeywords =
-  /(?<![A-Za-z])AI(?![A-Za-z])|AIoT|AIPC|人工智慧|ChatGPT|OpenAI|Anthropic|Claude|Gemini|Copilot|DeepSeek|Grok|大語言模型|(?<![A-Za-z])LLM(?![A-Za-z])|生成式|機器學習|深度學習|輝達|NVIDIA|黃仁勳/i;
+// Topic labels, matched against title and description. Tuned on the
+// 2026-12-23 1,000-article sample (title hits): ai 46 (4.6%),
+// weather 17 (1.7%), military 12 (1.2%), property 14 (1.4%),
+// health 41 (4.1%), travel 19 (1.9%); hits inspected for false
+// positives. Notes:
+// - ai: pure AI topic only; 台積電/晶片/半導體 alone do not tag AI,
+//   and bare "AI" must not be part of a longer Latin word (but
+//   AI電源， AI ASIC, AI 股 all count).
+// - weather: includes 地震/土石流/淹水 (disaster info readers seek
+//   with weather, though not meteorology) and 空氣品質.
+// - military: 無人機 alone does not tag (consumer/sports drones);
+//   共機 excludes 公共機構. 海巡 counts (coast guard).
+// - property: bare 土地/坪 do not tag （土地公， 土地情感）; 每坪/
+//   坪數/工業土地/農地 do.
+// - health: bare 健康 does not tag (too broad); specific medical
+//   terms do. 健檢 excluded (car inspections), 疾病 excluded
+//   （精神疾病 in crime reporting).
+// - travel: place names, 聖誕/跨年/市集 do not tag; 觀光 excludes
+//   觀光局 (politics). 美食 alone does not tag.
+const topicKeywords: [Category, RegExp][] = [
+  ['ai', /(?<![A-Za-z])AI(?![A-Za-z])|AIoT|AIPC|人工智慧|ChatGPT|OpenAI|Anthropic|Claude|Gemini|Copilot|DeepSeek|Grok|大語言模型|(?<![A-Za-z])LLM(?![A-Za-z])|生成式|機器學習|深度學習|輝達|NVIDIA|黃仁勳/i],
+  ['weather', /天氣|氣溫|冷氣團|寒流|颱風|豪雨|地震|氣象|降雨|低溫|高溫|梅雨|鋒面|紫外線|空氣品質|下雨|回暖|降溫|熱浪|焚風|東北季風|西南氣流|雷陣雨|冰雹|下雪|積雪|濃霧|土石流|淹水|乾旱|水情|冷空氣|急凍|轉冷|轉雨|大雪|降雪/],
+  ['military', /軍購|國防|飛彈|戰機|軍艦|共軍|國軍|潛艦|解放軍|海巡|軍方|坦克|戰車|航母|航空母艦|驅逐艦|巡防艦|戰鬥機|轟炸機|核武|空襲|轟炸|侵台|犯台|武統|軍演|漢光|兵役|徵兵|軍備|共機(?!構)|共艦|戰備警巡|海峽中線|軍費|艦隊|防空/],
+  ['property', /房價|房市|房貸|買房|賣房|預售屋|新成屋|中古屋|租金|租屋|建商|都更|危老|實價登錄|法拍|地價|豪宅|透天|套房|房東|房客|包租|社會住宅|社宅|囤房|炒房|打房|限貸|首購|換屋|成屋|建案|推案|餘屋|空屋|商辦|廠辦|不動產|房仲|每坪|坪數|工業土地|農地/],
+  ['health', /醫師|醫院|疫苗|流感|新冠|癌症|養生|失智|憂鬱|減肥|膽固醇|血壓|糖尿病|中醫|牙醫|健保|藥物|手術|住院|急診|門診|診所|藥局|藥師|醫護|疫情|防疫|篩檢|營養師|保健食品|食安|過敏|氣喘|心臟病|中風|腫瘤|化療|復健|焦慮|失眠|骨折|骨質疏鬆|抗生素|處方藥|避孕藥|心梗|近視/],
+  ['travel', /旅遊|景點|飯店|機票|出國|旅行|觀光(?!局)|民宿|溫泉|夜市|旅館|度假|自由行|旅行社|導遊|遊客|郵輪|遊輪|露營|登山|步道|賞櫻|賞楓|花火節|燈會|台灣好行|旅次|入境|出境|簽證/]
+];
 
 // Primary category first, then topic labels; empty when nothing
 // matches (article stays in the main list only).
@@ -380,9 +404,11 @@ const classifyAll = (
     result.push(primary);
   }
 
-  if (aiKeywords.test(title) === true ||
-      (description !== undefined && aiKeywords.test(description) === true)) {
-    result.push('ai');
+  for (const [label, pattern] of topicKeywords) {
+    if (pattern.test(title) === true ||
+        (description !== undefined && pattern.test(description) === true)) {
+      result.push(label);
+    }
   }
 
   return result;

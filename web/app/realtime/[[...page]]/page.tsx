@@ -16,7 +16,12 @@ const categories = [
   { slug: 'entertainment', name: '娛樂' },
   { slug: 'sports', name: '體育' },
   { slug: 'life', name: '生活' },
-  { slug: 'ai', name: 'AI' }
+  { slug: 'ai', name: 'AI' },
+  { slug: 'weather', name: '氣象' },
+  { slug: 'military', name: '軍事' },
+  { slug: 'property', name: '房產' },
+  { slug: 'health', name: '健康' },
+  { slug: 'travel', name: '旅遊' }
 ];
 
 // Shared by <title> and <h1>. Latin-script category names get spaces
