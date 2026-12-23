@@ -8,9 +8,50 @@ import Time from './time';
 import Img from './img';
 import Client from './client';
 
-export const metadata: Metadata = {
-  title: '台灣即時新聞'
+const categories = [
+  { slug: 'finance', name: '財經' },
+  { slug: 'politics', name: '政治' },
+  { slug: 'society', name: '社會' },
+  { slug: 'world', name: '國際' },
+  { slug: 'entertainment', name: '娛樂' },
+  { slug: 'sports', name: '體育' },
+  { slug: 'life', name: '生活' }
+];
+
+const parseParams = (
+  param: string[] | undefined
+): { category: { slug: string, name: string } | undefined, page: number } => {
+  if (param === undefined || param.length === 0) {
+    return { category: undefined, page: 1 };
+  }
+
+  if (param.length === 1 && /^[1-9]\d*$/.test(param[0]) === true) {
+    return { category: undefined, page: parseInt(param[0]) };
+  }
+
+  const category = categories.find(item => item.slug === param[0]);
+
+  if (category !== undefined &&
+      (param.length === 1 ||
+       (param.length === 2 && /^[1-9]\d*$/.test(param[1]) === true))) {
+    return {
+      category,
+      page: param.length === 1 ? 1 : parseInt(param[1])
+    };
+  }
+
+  notFound();
 };
+
+export async function generateMetadata(
+  props: { params: Promise<{ page?: string[] }> }
+): Promise<Metadata> {
+  const { category } = parseParams((await props.params).page);
+
+  return {
+    title: category === undefined ? '台灣即時新聞' : `${category.name}即時新聞`
+  };
+}
 
 const size = 100;
 
@@ -41,6 +82,9 @@ const adClasses = 'max-w-[1200px] mx-auto';
 
 export default async function Page(props: { params: Promise<{ page?: string[] }> }) {
   const params = await props.params;
+  const { category, page } = parseParams(params.page);
+  const basePath = category === undefined ? '/realtime' : `/realtime/${category.slug}`;
+  const pagesKey = category === undefined ? 'realtime:pages' : `realtime:pages:${category.slug}`;
   const [redis, ignoreImages, titleEndings] = await Promise.all([
     createClient({
       url: 'redis://redis'
@@ -64,28 +108,13 @@ export default async function Page(props: { params: Promise<{ page?: string[] }>
       resolve(map);
     }),
     new Promise<number>(async resolve => {
-      resolve(Math.ceil((await redis.ZCARD('realtime:pages')) / size));
+      resolve(Math.max(1, Math.ceil((await redis.ZCARD(pagesKey)) / size)));
     })
   ]);
 
-  const page = ((param: string[] | undefined) => {
-    if (param === undefined) {
-      return 1;
-    }
-
-    if (param.length !== 1 ||
-        /^[1-9]\d*$/.test(param[0]) === false) {
-      notFound();
-    }
-
-    const page = parseInt(param[0]);
-
-    if (page > num) {
-      notFound();
-    }
-
-    return page;
-  })(params.page);
+  if (page > num) {
+    notFound();
+  }
 
   const pages = (() => {
     const pages = [];
@@ -119,7 +148,7 @@ export default async function Page(props: { params: Promise<{ page?: string[] }>
 
   const start = (page - 1) * size;
   const stop = page * size - 1;
-  const urls = await redis.ZRANGE('realtime:pages', start, stop, { REV: true });
+  const urls = await redis.ZRANGE(pagesKey, start, stop, { REV: true });
   const articles = [];
 
   const cleanTitle = (source: string, title: string) => {
@@ -168,9 +197,16 @@ export default async function Page(props: { params: Promise<{ page?: string[] }>
   return (
     <div className="max-w-7xl mx-auto">
       <header className="m-3 *:inline-block">
-        <h1 className="mb-1 text-3xl font-bold"><Link href="/realtime" className="">台灣即時新聞</Link></h1>
+        <h1 className="mb-1 text-3xl font-bold"><Link href={basePath} className="">{category === undefined ? '台灣即時新聞' : `${category.name}即時新聞`}</Link></h1>
         <p className="mx-3 align-center">{`這是第 ${page} 頁，共 ${num} 頁`}</p>
       </header>
+      <nav className="m-3">
+        <ol className="text-xl [&>li]:inline-block [&>li>a]:block [&>li>a]:p-1.5">
+          <li className={category === undefined ? '[&>a]:text-red-600 [&>a]:font-bold' : ''}><Link href="/realtime">全部</Link></li>
+          {categories.map(item =>
+            <li key={item.slug} className={category?.slug === item.slug ? '[&>a]:text-red-600 [&>a]:font-bold' : ''}><Link href={`/realtime/${item.slug}`}>{item.name}</Link></li>)}
+        </ol>
+      </nav>
       <main>
         {chunks.map((chunk, chunkIndex) => {
           const adIndex = (chunkIndex + 1) * 5;
@@ -204,13 +240,13 @@ export default async function Page(props: { params: Promise<{ page?: string[] }>
       <footer className="m-3">
         <ol className="text-xl [&>li]:inline-block [&>li>a]:block [&>li>a]:p-1.5">
           {page !== 1 && <>
-            <li><Link href="/realtime">第一頁</Link></li>
-            <li><Link href={`/realtime/${page - 1}`}>上一頁</Link></li></>}
+            <li><Link href={basePath}>第一頁</Link></li>
+            <li><Link href={page - 1 === 1 ? basePath : `${basePath}/${page - 1}`}>上一頁</Link></li></>}
           {pages.map((num, index) =>
-            <li key={index} className={page === num ? 'lg:[&>a]:text-red-600' : 'hidden! lg:inline-block!'}><Link href={`/realtime/${num}`}>{num}</Link></li>)}
+            <li key={index} className={page === num ? 'lg:[&>a]:text-red-600' : 'hidden! lg:inline-block!'}><Link href={num === 1 ? basePath : `${basePath}/${num}`}>{num}</Link></li>)}
           {page !== num && <>
-            <li><Link href={`/realtime/${page + 1}`} prefetch={true}>下一頁</Link></li>
-            <li><Link href={`/realtime/${num}`}>最後頁</Link></li></>}
+            <li><Link href={`${basePath}/${page + 1}`} prefetch={true}>下一頁</Link></li>
+            <li><Link href={`${basePath}/${num}`}>最後頁</Link></li></>}
         </ol>
       </footer>
       <Client page={page} lastUrl={urls.at(-1) as string} />

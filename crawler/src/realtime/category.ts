@@ -1,0 +1,296 @@
+// Category classification for realtime articles.
+//
+// Seven categories, decided 2026-12-23 (地方 merged into 社會):
+//   finance 財經, politics 政治, society 社會, world 國際,
+//   entertainment 娛樂, sports 體育, life 生活
+//
+// Signal priority:
+//   1. Whole-site finance sources (money-udn, ctee, ettoday finance),
+//      except money.udn.com cate 5648 （熱門話題， mixed syndicated
+//      content), which falls through to section/keywords.
+//   2. URL path section, per source (mapping must be per-source: the same
+//      segment means different things on different sites).
+//   3. JSON-LD articleSection / meta article:section, when the crawler
+//      captured it (most sources publish one; verified 2026-12-23).
+//   4. Title keywords, for sources with no URL signal and unknown IDs.
+// Returns undefined when nothing matches; such articles stay in the main
+// list only.
+//
+// Sampling 1,000 articles on 2026-12-23: 81.3% classify by URL/source
+// alone. The udn cate IDs below were verified against each article's
+// JSON-LD articleSection, not inferred from titles.
+
+export type Category =
+  'finance' | 'politics' | 'society' | 'world' |
+  'entertainment' | 'sports' | 'life';
+
+export const categories: Category[] = [
+  'finance', 'politics', 'society', 'world',
+  'entertainment', 'sports', 'life'
+];
+
+// udn.com/news/story/{cateId}/... — verified 2026-12-23 via articleSection.
+// New IDs appear over time; unknown IDs fall through to section/keywords.
+const udnCate: { [id: string]: Category } = {
+  // 生活
+  '7266': 'life', '7270': 'life', '7269': 'life', '7272': 'life',
+  '7268': 'life', '120911': 'life', '120912': 'life', // Oops
+  '6928': 'life', '6898': 'life', '6885': 'life', // 文教
+  // 地方 -> 社會
+  '7323': 'society', '7324': 'society', '7328': 'society',
+  '7326': 'society', '7327': 'society', '7325': 'society',
+  // 社會
+  '125099': 'society', '7321': 'society', '7320': 'society',
+  '7315': 'society', '124490': 'society',
+  // 要聞 -> 政治
+  '6656': 'politics', '125082': 'politics', '7314': 'politics',
+  '10930': 'politics',
+  // 全球 / 兩岸 -> 國際
+  '6811': 'world', '6812': 'world', '6810': 'world', '6813': 'world',
+  '6809': 'world', '124061': 'world',
+  '7331': 'world', '7335': 'world', '7333': 'world',
+  // 股市 / 產經 -> 財經
+  '7251': 'finance', '12806': 'finance',
+  '7241': 'finance', '7239': 'finance', '7238': 'finance',
+  '7240': 'finance', '121591': 'finance',
+  // 運動
+  '7001': 'sports', '7005': 'sports', '7003': 'sports'
+};
+
+// chinatimes.com/...-{code} slug suffix, e.g. -260407.
+const chinatimesCode: { [code: string]: Category } = {
+  '260407': 'politics', // 政治
+  '260417': 'politics', // 軍聞
+  '260410': 'finance',  // 財經
+  '260404': 'entertainment',
+  '260402': 'society',
+  '260421': 'society',  // 地方
+  '260405': 'life',
+  '260408': 'world',    // 國際
+  '260409': 'world',    // 兩岸
+  '260403': 'sports'
+  // 2621xx 言論: deliberately unmapped, keyword fallback decides.
+};
+
+// cna.com.tw/news/{code}/...
+const cnaCode: { [code: string]: Category } = {
+  afe: 'finance',
+  aipl: 'politics',
+  asoc: 'society',
+  aloc: 'society', // 地方
+  aopl: 'world',
+  acn: 'world',    // 兩岸
+  amov: 'entertainment',
+  aspt: 'sports',
+  ahel: 'life',
+  acul: 'life'
+};
+
+const sectionName: { [name: string]: Category } = {
+  politics: 'politics', society: 'society', local: 'society',
+  world: 'world', international: 'world', china: 'world',
+  global: 'world',
+  money: 'finance', finance: 'finance', business: 'finance',
+  property: 'finance',
+  entertainment: 'entertainment', ent: 'entertainment',
+  sports: 'sports', sport: 'sports',
+  life: 'life', lifestyle: 'life', health: 'life', cars: 'life',
+  travel: 'life', novelty: 'life', gadget: 'life', tech: 'life',
+  culture: 'life', art: 'life'
+};
+
+// JSON-LD articleSection values seen across sources (2026-12-23).
+const articleSection: { [name: string]: Category } = {
+  '政治': 'politics', '要聞': 'politics', '軍事': 'politics',
+  '財經': 'finance', '產經': 'finance', '股市': 'finance',
+  '產業': 'finance', '證券': 'finance', '金融': 'finance',
+  '房產': 'finance', '科技': 'finance',
+  '社會': 'society', '地方': 'society',
+  '國際': 'world', '全球': 'world', '兩岸': 'world',
+  '娛樂': 'entertainment', '娛樂時尚': 'entertainment',
+  '影劇': 'entertainment',
+  '體育': 'sports', '運動': 'sports',
+  '生活': 'life', '健康': 'life', '文教': 'life', '旅遊': 'life',
+  '汽車': 'life', '文化': 'life', '時尚': 'life', 'Oops': 'life'
+};
+
+const keywords: [Category, RegExp][] = [
+  ['sports', /棒球|籃球|足球|網球|羽球|桌球|高爾夫|奧運|亞運|世足|中職|職棒|TPBL|NBA|MLB|選手|球員|教練|聯賽|冠軍賽|金牌|馬拉松/],
+  ['entertainment', /藝人|歌手|演員|偶像|女團|男團|演唱會|專輯|電影|影集|戲劇|綜藝|票房|頒獎|金曲|金馬|金鐘|緋聞|戀情|離婚|結婚|懷孕|粉絲|應援|見面會|寫真|直播主|網紅/],
+  ['finance', /台股|股市|股價|漲停|跌停|外資|投信|自營商|台積電|聯準會|升息|降息|利率|匯率|新台幣|美元|日圓|房價|房市|房貸|信貸|存款|ETF|基金|債券|期貨|營收|財報|獲利|股東|上市|上櫃|金管會|央行|通膨|GDP|出口|進口|關稅|晶片|半導體|AI|輝達|蘋果|特斯拉/],
+  ['politics', /總統|副總統|行政院|立法院|立委|議員|市長|縣長|選舉|罷免|公投|政黨|民進黨|國民黨|民眾黨|藍白|綠營|藍營|內閣|部長|國防|軍購|兩岸|陸委會|外交|憲法|修法|法案|議長|副議長|黨團|候選人|民調/],
+  ['world', /美國|中國|日本|韓國|俄羅斯|烏克蘭|以色列|歐盟|英國|法國|德國|印度|川普|拜登|習近平|普丁|戰爭|飛彈|核武|聯合國|世衛|WHO|地震.*(日本|印尼|土耳其|菲律賓)/],
+  ['society', /車禍|火災|命案|殺人|兇嫌|嫌犯|警方|警察|檢方|法院|判決|羈押|交保|起訴|詐騙|毒品|酒駕|墜樓|溺水|失蹤|救援|消防|颱風|豪雨|淹水|土石流|停電|爆炸|倒塌|弊案|貪汙|受賄|性侵|家暴|虐童|工安|職災/],
+  ['life', /天氣|氣溫|冷氣團|寒流|下雨|彩券|樂透|今彩|威力彩|大樂透|刮刮樂|健康|醫師|醫院|疫苗|流感|新冠|癌症|飲食|美食|餐廳|旅遊|景點|飯店|機票|高鐵|台鐵|捷運|公車|油價|電價|水費|學測|指考|大學|學校|教育|寵物|貓|狗|星座|運勢|節慶|春節|聖誕|跨年/]
+];
+
+// Category codes seen on money.udn.com as of 2026-12-23. Whole-site
+// finance hides new sections (5648 熱門話題 was one), so unknown codes
+// are logged for later review instead of silently becoming finance.
+const moneyUdnCate = new Set([
+  '5599', '5601', '5603', '5607', '5612', '5613', '5616', '5618',
+  '5621', '5636', '5637', '5648', '5710', '6721', '7307', '7843',
+  '10869', '11074', '11112', '12040', '12987',
+  '122328', '123398', '123828'
+]);
+
+// Log each unknown category code once per process, so new sections
+// surface in crawler logs without spamming per article. Grep for
+// "unknown category code" to audit; add verified codes to the tables.
+const loggedUnknownCodes = new Set<string>();
+
+const logUnknownCode = (source: string, code: string, url: string) => {
+  const key = `${source}:${code}`;
+
+  if (loggedUnknownCodes.has(key) === false) {
+    loggedUnknownCodes.add(key);
+    console.log(`unknown category code: source=${source} code=${code} url=${url}`);
+  }
+};
+
+const byKeywords = (title: string): Category | undefined => {
+  for (const [category, pattern] of keywords) {
+    if (pattern.test(title) === true) {
+      return category;
+    }
+  }
+
+  return undefined;
+};
+
+const classify = (
+  source: string,
+  url: string,
+  title: string,
+  section?: string
+): Category | undefined => {
+  let parsed: URL;
+
+  try {
+    parsed = new URL(url);
+  } catch {
+    return byKeywords(title);
+  }
+
+  const host = parsed.hostname;
+  const segments = parsed.pathname.split('/').filter(segment => segment !== '');
+
+  // Whole-site finance / world sources. Exception: money.udn.com
+  // /money/story/5648/... is 熱門話題 (mixed syndicated life/health/
+  // society content, verified 2026-12-23; no public cate page), so it
+  // falls through to articleSection/keywords instead of finance.
+  const isMoneyUdnHotTopic =
+    host === 'money.udn.com' &&
+    segments[0] === 'money' && segments[1] === 'story' &&
+    segments[2] === '5648';
+
+  if (isMoneyUdnHotTopic === false &&
+      (source === 'money-udn' || source === 'ctee' ||
+       host === 'money.udn.com' || host === 'www.ctee.com.tw' ||
+       host === 'finance.ettoday.net')) {
+    if (host === 'money.udn.com' &&
+        segments[0] === 'money' && segments[1] === 'story' &&
+        moneyUdnCate.has(segments[2]) === false) {
+      logUnknownCode('money-udn', segments[2], url);
+    }
+
+    return 'finance';
+  }
+
+  if (source === 'nytimes' || source === 'bbc') {
+    return 'world';
+  }
+
+  // URL path signals, per source.
+  if (host === 'udn.com' && segments[0] === 'news' && segments[1] === 'story') {
+    const category = udnCate[segments[2]];
+
+    if (category !== undefined) {
+      return category;
+    }
+
+    logUnknownCode('udn', segments[2], url);
+  } else if (host.endsWith('chinatimes.com') === true) {
+    const match = parsed.pathname.match(/-(\d{6})\d*$/);
+    const category = match === null ? undefined : chinatimesCode[match[1]];
+
+    if (category !== undefined) {
+      return category;
+    }
+
+    // 2621xx/2623xx are opinion columns, deliberately unmapped.
+    if (match !== null &&
+        match[1].startsWith('2621') === false &&
+        match[1].startsWith('2623') === false) {
+      logUnknownCode('chinatimes', match[1], url);
+    }
+  } else if (host.endsWith('cna.com.tw') === true && segments[0] === 'news') {
+    const category = cnaCode[segments[1]];
+
+    if (category !== undefined) {
+      return category;
+    }
+
+    logUnknownCode('cna', segments[1], url);
+  } else if (host.endsWith('ltn.com.tw') === true) {
+    if (host.startsWith('ent.') === true) {
+      return 'entertainment';
+    }
+
+    if (host.startsWith('sports.') === true) {
+      return 'sports';
+    }
+
+    if (host.startsWith('art.') === true) {
+      return 'life';
+    }
+
+    if (host.startsWith('def.') === true) {
+      return 'politics';
+    }
+
+    const category = sectionName[segments[1]];
+
+    if (category !== undefined) {
+      return category;
+    }
+  } else if (host === 'www.upmedia.mg') {
+    // /tw/focus/politics/..., /tw/international/..., /tw/lifestyle/...
+    const category = sectionName[segments[2]] ?? sectionName[segments[1]];
+
+    if (category !== undefined) {
+      return category;
+    }
+  } else if (host.endsWith('mirrormedia.mg') === true) {
+    // Slug desk codes: ent/fin/bus carry meaning; edi does not.
+    const match = parsed.pathname.match(/-(?:\d+)?(ent|fin|bus)-/);
+
+    if (match !== null) {
+      return match[1] === 'ent' ? 'entertainment' : 'finance';
+    }
+  } else if (source === 'tvbs' || source === 'nextapple') {
+    const category = sectionName[segments[0]];
+
+    if (category !== undefined) {
+      return category;
+    }
+  }
+
+  // JSON-LD articleSection, when captured.
+  if (section !== undefined) {
+    if (section === '政治社會') {
+      // Mirror Media desk name spans both; let keywords split it.
+      return byKeywords(title) ?? 'society';
+    }
+
+    const category = articleSection[section];
+
+    if (category !== undefined) {
+      return category;
+    }
+  }
+
+  return byKeywords(title);
+};
+
+export default classify;

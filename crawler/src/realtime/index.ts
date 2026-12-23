@@ -1,6 +1,7 @@
 import { RedisClientType } from 'redis';
 import sources from './sources.json';
 import fetchContent from '../lib/fetchContent';
+import classify, { categories } from './category';
 import { JSDOM, type DOMWindow } from 'jsdom';
 
 // @ts-expect-error
@@ -284,6 +285,13 @@ const crawlCandidates = async () => {
         jsonLd.description ||
         undefined;
 
+      const section =
+        (typeof jsonLd.articleSection === 'string' ? jsonLd.articleSection : undefined) ??
+        document.querySelector('meta[property="article:section"]')?.getAttribute('content') ??
+        undefined;
+
+      const category = classify(key, result.url, title, section);
+
       const cleanTitle = cleanString(title);
       const cleanDescription = typeof description === 'string' ? cleanString(description) : description;
 
@@ -292,6 +300,7 @@ const crawlCandidates = async () => {
         url: result.url,
         title,
         source: key,
+        category,
         image,
         description,
         cleanTitle,
@@ -334,6 +343,13 @@ const crawlCandidates = async () => {
         value: url
       });
 
+      if (slot === 'pages' && category !== undefined) {
+        redis.ZADD(`realtime:pages:${category}`, {
+          score: timestamp,
+          value: url
+        });
+      }
+
       redis.HDEL('realtime:candidates', url);
     } catch (e) {
       console.warn('realtime', e, url, map);
@@ -354,7 +370,7 @@ const expireArticles = async () => {
 
   const promises = [];
 
-  for (const slot of ['pages', 'dups']) {
+  for (const slot of ['pages', 'dups', ...categories.map(category => `pages:${category}`)]) {
     const key = `realtime:${slot}`;
     const urls = await redis.ZRANGE(key, '-inf', expiry, { BY: 'SCORE' });
 
