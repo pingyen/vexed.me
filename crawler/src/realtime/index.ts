@@ -365,7 +365,22 @@ const crawlCandidates = async () => {
 
       let slot = 'pages';
 
-      for (const base of urls) {
+      if (identity !== undefined) {
+        // Identity is an exact article-ID match, so scan a wider
+        // window than the ±180s title check below: cross-site
+        // syndication can lag minutes (2026-12-24: udn 19:01:50 vs
+        // money.udn 19:10:11, 501s apart, same udn:9961027, both
+        // landed in pages). URL strings only, no article JSON load.
+        const wide = await redis.ZRANGE('realtime:pages', timestamp - 86400, timestamp + 86400, { BY: 'SCORE' });
+        const dup = wide.find(base => base !== url && articleIdentity(base) === identity);
+
+        if (dup !== undefined) {
+          console.warn('realtime dup', url, dup, timestamp, key, image);
+          slot = 'dups';
+        }
+      }
+
+      for (const base of slot === 'dups' ? [] : urls) {
         let article = articles.get(base);
 
         if (article === undefined) {
