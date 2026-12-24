@@ -12,6 +12,7 @@ const categories = [
   { slug: 'finance', name: '財經' },
   { slug: 'politics', name: '政治' },
   { slug: 'society', name: '社會' },
+  { slug: 'local', name: '地方' },
   { slug: 'world', name: '國際' },
   { slug: 'entertainment', name: '娛樂' },
   { slug: 'sports', name: '體育' },
@@ -219,7 +220,9 @@ export default async function Page(props: { params: Promise<{ page?: string[] }>
         <p className="mx-3 align-center">{`這是第 ${page} 頁，共 ${num} 頁`}</p>
       </header>
       <nav className="mx-3 -mt-3 -mb-1">
-        <ol className="text-xl [&>li]:inline-block [&>li>a]:block [&>li>a]:p-1.5">
+        {/* p-1 below sm: 15 items must fit 2 lines at 393px wide;
+            footer pagination deliberately keeps p-1.5. */}
+        <ol className="text-xl [&>li]:inline-block [&>li>a]:block [&>li>a]:p-1 sm:[&>li>a]:p-1.5">
           <li className={category === undefined ? '[&>a]:text-red-600 [&>a]:font-bold' : ''}><Link href="/realtime">全部</Link></li>
           {categories.map(item =>
             <li key={item.slug} className={category?.slug === item.slug ? '[&>a]:text-red-600 [&>a]:font-bold' : ''}><Link href={`/realtime/${item.slug}`}>{item.name}</Link></li>)}
