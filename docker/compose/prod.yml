@@ -15,6 +15,10 @@ services:
     networks:
       frontend:
     restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 32m
   certbot:
     image: certbot/certbot
     volumes:
@@ -27,6 +31,10 @@ services:
       backend:
         ipv4_address: 172.16.1.168
     restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 128m
   crawler:
     build:
       target: prod
@@ -41,6 +49,7 @@ services:
         limits:
           memory: 512m
           cpus: '0.75'
+    memswap_limit: 512m
   web:
     build:
       target: prod
@@ -50,6 +59,10 @@ services:
         ipv4_address: 172.16.0.168
       backend:
     restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 192m
 
 networks:
   frontend:
