@@ -475,7 +475,9 @@ const classify = (
 //   觀光局 (politics). 美食 alone does not tag. 出國 excludes
 //   退出國民黨/退出國家隊； border crossings only tag in the
 //   statistics phrasing 出入境/入境人次/出境人次， not 限制出境
-//   (a bail condition in court reporting).
+//   (a bail condition in court reporting). Metaphor traps excluded
+//   2026-12-26: 股海自由行 (a securities column name), 公文旅行
+//   (slow paperwork), 旅行家1號/二號 (the Voyager spacecraft).
 // Description matching is tiered (2026-12-24 audit of 200 articles
 // per category): description-only precision was weather 28%,
 // travel 32%, health 37%, property 43%, ai ~50%, military 69%.
@@ -502,8 +504,8 @@ const topicKeywords: [Category, RegExp, RegExp?][] = [
   ['health',
     /(?<!死者[^，。]{0,6})醫師(?![^，。]{0,10}(?:訴訟|死者|身亡))|疫苗|流感|新冠|癌症|養生|失智|憂鬱|減肥|膽固醇|血壓|糖尿病|中醫|牙醫|健保|藥物|手術|住院|急診|門診|診所|藥局|藥師(?!少女)|醫護|疫情|(?<!動植物)(?<!動物保護)防疫|篩檢|營養師|保健食品|食安|過敏|氣喘|心臟病|(?<![集赴])中風|腫瘤|化療|復健|焦慮症|失眠|骨折|骨質疏鬆|抗生素|處方藥|避孕藥|心梗|近視/],
   ['travel',
-    /旅遊|景點|飯店|機票|(?<!退)(?<!不用)(?<!不必)出國(?!光)|旅行(?!家號)|觀光(?!局|股|餐飲|集團|處|旅遊局)|民宿|溫泉|夜市|旅館|度假|自由行|旅行社|導遊|遊客|郵輪|遊輪|露營(?!車)|登山|步道|賞櫻|賞楓|花火節|燈會|台灣好行|旅次|出入境|入境人次|出境人次|(?<!外交)簽證(?!外交)/,
-    /旅遊|景點|自由行|旅行社|郵輪|遊輪|賞櫻|賞楓|花火節|燈會|台灣好行|旅次|出入境|入境人次|出境人次/]
+    /旅遊|景點|飯店|機票|(?<!退)(?<!不用)(?<!不必)出國(?!光)|(?<!公文)旅行(?!家號|家[0-9一二]號)|觀光(?!局|股|餐飲|集團|處|旅遊局)|民宿|溫泉|夜市|旅館|度假|(?<!股海)自由行|旅行社|導遊|遊客|郵輪|遊輪|露營(?!車)|登山|步道|賞櫻|賞楓|花火節|燈會|台灣好行|旅次|出入境|入境人次|出境人次|(?<!外交)簽證(?!外交)/,
+    /旅遊|景點|(?<!股海)自由行|旅行社|郵輪|遊輪|賞櫻|賞楓|花火節|燈會|台灣好行|旅次|出入境|入境人次|出境人次/]
 ];
 
 // Primary category first, then topic labels; empty when nothing
