@@ -463,14 +463,21 @@ const classify = (
 // - weather: includes 地震/土石流/淹水 (disaster info readers seek
 //   with weather, though not meteorology) and 空氣品質.
 // - military: 無人機 alone does not tag (consumer/sports drones);
-//   共機 excludes 公共機構. 海巡 counts (coast guard).
+//   共機 excludes 公共機構. 海巡 counts (coast guard). Description
+//   國防大學/軍備競賽 do not tag (2026-12-26: a mayoral-speech
+//   story mentioning 國防大學， a department-store 行銷軍備競賽）;
+//   title hits still do.
 // - property: bare 土地/坪 do not tag （土地公， 土地情感）; 每坪/
-//   坪數/工業土地/農地 do.
+//   坪數/工業土地 do, 農地 title only (2026-12-26: description
+//   農地肥分 in pig-waste stories). Hotel 房價 (room rates) and
+//   taxi 租金 do not tag.
 // - health: bare 健康 does not tag (too broad); specific medical
 //   terms do. 健檢 excluded (car inspections), 疾病 excluded
 //   （精神疾病 in crime reporting). Bare 醫院 does not tag either:
 //   venue names like 臺大醫院國際會議中心 are not medical news, and
 //   real medical stories carry 醫師/住院/門診/急診 anyway.
+//   Metaphor traps excluded 2026-12-26: 經濟寒冬論是人造流感病毒，
+//   心臟病新玩法 (the card game), 冬裝殺到骨折 (discounts).
 // - travel: place names, 聖誕/跨年/市集 do not tag; 觀光 excludes
 //   觀光局 (politics). 美食 alone does not tag. 出國 excludes
 //   退出國民黨/退出國家隊； border crossings only tag in the
@@ -489,7 +496,15 @@ const classify = (
 // health became title-only in audit4 (2026-12-24: 37
 // description-only matches, 2 correct / 18 wrong; page ~23 -> ~20).
 // military keeps full description
-// matching (defense mentions are usually real). A regex fixes from
+// matching (defense mentions are usually real), except
+// entertainment-primary description-only matches (2026-12-26:
+// 兵役風波/武統 mentions in celebrity stories). Property
+// description-only matches only tag under a finance primary
+// (2026-12-26 page-1 sample: ~20 description-only of 70, 9
+// correct, 8 of them finance-primary; the wrong ones were
+// world/local/life/entertainment incidentals — 建商 in a fire
+// story, 坪數 in a shopping trend piece, 買房 in a book column).
+// A regex fixes from
 // the same audit are inline (substring/institution exclusions).
 const topicKeywords: [Category, RegExp, RegExp?][] = [
   ['ai', /(?<!無法被\s?)(?<!不會被\s?)(?<!不能被\s?)(?<!難以被\s?)(?<![A-Za-z])AI(?![A-Za-z])|AIoT|AIPC|人工智慧|ChatGPT|OpenAI|Anthropic|Claude|Gemini|Copilot|DeepSeek|Grok|大語言模型|(?<![A-Za-z])LLM(?![A-Za-z])|生成式|機器學習|深度學習|輝達|NVIDIA/i],
@@ -497,12 +512,12 @@ const topicKeywords: [Category, RegExp, RegExp?][] = [
     /天氣|氣溫|冷氣團|寒流|颱風(?!戰機)|豪雨|地震|(?<!新)氣象(?!更新)|降雨|低溫|高溫(?!保單|保險|作業|津貼)|梅雨|鋒面|(?<!深)紫外線|空氣品質|下雨|回暖|降溫|熱浪|焚風|東北季風|西南氣流|雷陣雨|冰雹|(?<!人工|聊天室|造)下雪|(?<!人工)積雪|濃霧|土石流|淹水|乾旱|(?<!漏)水情|冷空氣|急凍|轉冷|轉雨|大雪(?!山)|(?<!人工)降雪(?!人工)/],
   ['military',
     /軍購|國防(?!產業發展協會|委員會)|飛彈|(?<!參)戰機|軍艦|共軍|國軍|潛艦|解放軍|(?<!毒品[^，。]{0,12})(?<!緝毒[^，。]{0,12})海巡(?![^，。]{0,12}(?:查獲|毒品|緝毒|走私|K\s?他命|海洛因|酒駕|酒後))|軍方|坦克|(?<!選舉)(?<!鐵馬)戰車(?![^，。]{0,8}(?:選舉|失竊|腳踏車|鐵馬))|航母|航空母艦|驅逐艦|巡防艦|戰鬥機|轟炸機|核武|空襲|(?<!利空[^，。]{0,3})轟炸|侵台|犯台|武統|軍演(?!藝)|漢光|兵役|徵兵|軍備|共機(?!構)|共艦|戰備警巡|海峽中線|(?<!擴)軍費|艦隊|防空(?!污)/,
-    /軍購|國防(?!產業發展協會|委員會)|飛彈|(?<!參)戰機|軍艦|共軍|國軍|潛艦|解放軍|(?<!毒品[^，。]{0,12})(?<!緝毒[^，。]{0,12})海巡(?![^，。]{0,12}(?:查獲|毒品|緝毒|走私|K\s?他命|海洛因|酒駕|酒後))|軍方|坦克|(?<!選舉)(?<!鐵馬)戰車(?![^，。]{0,8}(?:選舉|失竊|腳踏車|鐵馬))|航母|航空母艦|驅逐艦|巡防艦|戰鬥機|轟炸機|核武|空襲|(?<!利空[^，。]{0,3})轟炸|侵台|犯台|武統|軍演(?!藝)|漢光|兵役|徵兵|軍備|共機(?!構)|共艦|戰備警巡|海峽中線|(?<!擴)軍費|艦隊|防空(?!污)/],
+    /軍購|國防(?!產業發展協會|委員會|大學)|飛彈|(?<!參)戰機|軍艦|共軍|國軍|潛艦|解放軍|(?<!毒品[^，。]{0,12})(?<!緝毒[^，。]{0,12})海巡(?![^，。]{0,12}(?:查獲|毒品|緝毒|走私|K\s?他命|海洛因|酒駕|酒後))|軍方|坦克|(?<!選舉)(?<!鐵馬)戰車(?![^，。]{0,8}(?:選舉|失竊|腳踏車|鐵馬))|航母|航空母艦|驅逐艦|巡防艦|戰鬥機|轟炸機|核武|空襲|(?<!利空[^，。]{0,3})轟炸|侵台|犯台|武統|軍演(?!藝)|漢光|兵役|徵兵|軍備(?!競賽)|共機(?!構)|共艦|戰備警巡|海峽中線|(?<!擴)軍費|艦隊|防空(?!污)/],
   ['property',
     /(?<!平均)房價|房市|房貸|買房|賣房|預售屋|新成屋|中古屋|租金|租屋|建商|(?<!各國)(?<!年度)都更|危老|實價登錄|法拍|地價|豪宅(?!曝光)|透天|套房|房東|房客|包租|社會住宅|社宅|囤房|炒房|打房|限貸|首購|換屋|成屋|建案|推案|餘屋|空屋|商辦|廠辦|不動產(?!、廠房及設備|公會)|房仲|每坪|坪數|工業土地|(?<!石虎[^，。]{0,10})農地(?![^，。]{0,10}(?:石虎|生態))/,
-    /(?<!平均)房價|房市|買房|賣房|預售屋|新成屋|中古屋|租金|建商|(?<!各國)(?<!年度)都更|危老|實價登錄|法拍|地價|豪宅(?!曝光)|透天|包租|社會住宅|社宅|囤房|炒房|打房|限貸|首購|換屋|成屋|建案|推案|餘屋|空屋|商辦|廠辦|不動產(?!、廠房及設備|公會)|房仲|每坪|坪數|工業土地|(?<!石虎[^，。]{0,10})農地(?![^，。]{0,10}(?:石虎|生態))/],
+    /(?<!平均)房價|房市|買房|賣房|預售屋|新成屋|中古屋|租金|建商|(?<!各國)(?<!年度)都更|危老|實價登錄|法拍|地價|豪宅(?!曝光)|透天|包租|社會住宅|社宅|囤房|炒房|打房|限貸|首購|換屋|成屋|建案|推案|餘屋|空屋|商辦|廠辦|不動產(?!、廠房及設備|公會)|房仲|每坪|坪數|工業土地/],
   ['health',
-    /(?<!死者[^，。]{0,6})醫師(?![^，。]{0,10}(?:訴訟|死者|身亡))|疫苗|流感|新冠|癌症|養生|失智|憂鬱|減肥|膽固醇|血壓|糖尿病|中醫|牙醫|健保|藥物|手術|住院|急診|門診|診所|藥局|藥師(?!少女)|醫護|疫情|(?<!動植物)(?<!動物保護)防疫|篩檢|營養師|保健食品|食安|過敏|氣喘|心臟病|(?<![集赴])中風|腫瘤|化療|復健|焦慮症|失眠|骨折|骨質疏鬆|抗生素|處方藥|避孕藥|心梗|近視/],
+    /(?<!死者[^，。]{0,6})醫師(?![^，。]{0,10}(?:訴訟|死者|身亡))|疫苗|流感|新冠|癌症|養生|失智|憂鬱|減肥|膽固醇|血壓|糖尿病|中醫|牙醫|健保|藥物|手術|住院|急診|門診|診所|藥局|藥師(?!少女)|醫護|疫情|(?<!動植物)(?<!動物保護)防疫|篩檢|營養師|保健食品|食安|過敏|氣喘|心臟病(?!新玩法|全新玩法|玩法)|(?<![集赴])中風|腫瘤|化療|復健|焦慮症|失眠|(?<!殺到|便宜到|打到)骨折|骨質疏鬆|抗生素|處方藥|避孕藥|心梗|近視/],
   ['travel',
     /旅遊|景點|飯店|機票|(?<!退)(?<!不用)(?<!不必)出國(?!光)|(?<!公文)旅行(?!家號|家[0-9一二]號)|觀光(?!局|股|餐飲|集團|處|旅遊局)|民宿|溫泉|夜市|旅館|度假|(?<!股海)自由行|旅行社|導遊|遊客|郵輪|遊輪|露營(?!車)|登山|步道|賞櫻|賞楓|花火節|燈會|台灣好行|旅次|出入境|入境人次|出境人次|(?<!外交)簽證(?!外交)/,
     /旅遊|景點|(?<!股海)自由行|旅行社|郵輪|遊輪|賞櫻|賞楓|花火節|燈會|台灣好行|旅次|出入境|入境人次|出境人次/]
@@ -586,7 +601,18 @@ const classifyAll = (
     // still tag: local public health is health information.
     if (label === 'health' &&
         (primary === 'politics' || primary === 'sports' ||
-         primary === 'society')) {
+         primary === 'society' ||
+         // 經濟寒冬論是人造流感病毒 (2026-12-26): an economic
+         // metaphor, not influenza news.
+         /經濟寒冬/.test(title) === true)) {
+      continue;
+    }
+
+    // Military x entertainment, description-only: celebrity
+    // stories mentioning 兵役風波/武統 in passing are not defense
+    // news (2026-12-26). Title hits still tag.
+    if (label === 'military' && primary === 'entertainment' &&
+        descriptionOnly === true) {
       continue;
     }
 
@@ -617,6 +643,33 @@ const classifyAll = (
     if (label === 'weather' &&
         primary !== 'life' &&
         /颱風|寒流|冷氣團|豪雨|地震|梅雨|鋒面|雷陣雨|冰雹|土石流|淹水|東北季風|西南氣流|焚風|熱浪|濃霧|積雪|降雪|下雪|降雨|下雨|空氣品質|氣象/.test(title) === false) {
+      continue;
+    }
+
+    // Property description-only matches only tag under a finance
+    // primary (2026-12-26 sample above): incidental mentions in
+    // world/local/life/entertainment stories are noise, while
+    // finance desks' description hits are usually real market
+    // coverage whose title used other words.
+    if (label === 'property' && descriptionOnly === true &&
+        primary !== 'finance') {
+      continue;
+    }
+
+    // Hotel 房價 is a room rate, not housing prices (2026-12-26:
+    // 五星飯店元旦房價出包 and similar x5 on property page 1);
+    // genuine property words in the title still tag.
+    if (label === 'property' &&
+        /飯店|酒店|旅館|民宿/.test(title) === true &&
+        /房價/.test(title) === true &&
+        /建商|都更|房市|預售|實價|地價|建案|推案|商辦|廠辦|不動產/.test(title) === false) {
+      continue;
+    }
+
+    // Taxi 租金 is a vehicle rental fee, not housing rent
+    // (2026-12-26: 欠租金又欠繳罰單， a cab-driver fight).
+    if (label === 'property' && /租金/.test(title) === true &&
+        /計程車|運將/.test(title + (description ?? '')) === true) {
       continue;
     }
 
