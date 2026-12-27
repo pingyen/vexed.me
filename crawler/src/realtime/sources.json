@@ -214,14 +214,14 @@
     "url": "https://www.setn.com",
     "xmls": [
       {
-        "url": "https://www.setn.com/sitemap.xml",
+        "url": "https://www.setn.com/sitemapGoogleNews.xml",
         "selectors": {
           "root": "url",
           "url": "loc",
-          "date": "lastmod"
+          "date": "publication_date"
         },
         "pathnamePrefixes": [
-          "/News.aspx"
+          "/news/"
         ]
       }
     ],
