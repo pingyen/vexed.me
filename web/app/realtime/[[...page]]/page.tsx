@@ -251,7 +251,7 @@ export default async function Page(props: { params: Promise<{ page?: string[] }>
             </div>
             {adId !== undefined &&
               <aside className="xl:w-80 xl:shrink-0">
-                <div className="xl:sticky xl:top-0">
+                <div className="xl:sticky xl:top-0 xl:pb-3">
                   <Ad id={adId} classes={adClasses} />
                 </div>
               </aside>}
