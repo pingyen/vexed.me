@@ -176,7 +176,8 @@
         },
         "pathnamePrefixes": [
           "/tw/"
-        ]
+        ],
+        "pathnamePattern": "^/tw/[^/]+/[^/]+/\\d+$"
       }
     ]
   },

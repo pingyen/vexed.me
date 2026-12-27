@@ -12,6 +12,9 @@ interface SourceXML {
   selectors: { [key: string]: string },
   pathnamePrefixes: string[],
   pathnameSuffixes?: string[],
+  // Regex the pathname must match (e.g. article URLs ending in an id,
+  // to drop category/error pages that share the prefix).
+  pathnamePattern?: string,
   // Only consider the first N entries (feeds are newest-first).
   limit?: number
 };
@@ -135,7 +138,9 @@ const gatherUrls = async () => {
             if (url.hostname !== 'news.google.com' &&
                 (pathname === '/' || xml.pathnamePrefixes.some(item => pathname.startsWith(item)) === false ||
                 (xml.pathnameSuffixes !== undefined &&
-                 xml.pathnameSuffixes.some(item => pathname.endsWith(item)) === false))) {
+                 xml.pathnameSuffixes.some(item => pathname.endsWith(item)) === false) ||
+                (xml.pathnamePattern !== undefined &&
+                 new RegExp(xml.pathnamePattern).test(pathname) === false))) {
               /* console.warn('realtime pathname mismatch', key, xml, url); */
               continue;
             }
@@ -194,7 +199,9 @@ const gatherUrls = async () => {
 
               if (decoded.hostname !== new URL(source.url).hostname ||
                   decoded.pathname === '/' ||
-                  xml.pathnamePrefixes.some(item => decoded.pathname.startsWith(item)) === false) {
+                  xml.pathnamePrefixes.some(item => decoded.pathname.startsWith(item)) === false ||
+                  (xml.pathnamePattern !== undefined &&
+                   new RegExp(xml.pathnamePattern).test(decoded.pathname) === false)) {
                 continue;
               }
 
