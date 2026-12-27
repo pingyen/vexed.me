@@ -5,7 +5,8 @@
 //   docker compose -f docker/compose/base.yml -f docker/compose/prod.yml \
 //     exec crawler node dist/realtime/scripts/backfill-enrich.js
 // Idempotent: articles that already have image and description
-// are skipped. LinkPeek free tier is 100/day, so a large backlog
+// are skipped. Pass --skip=linkpeek,opengraph to skip providers
+// for this run (e.g. when a quota is exhausted). LinkPeek free tier is 100/day, so a large backlog
 // may need more than one day; opengraph.to budget is shared with
 // the crawler via realtime:og-requests.
 
@@ -19,6 +20,15 @@ const cleanString = (str: string) => str.replace(/[ …\.]/g, '').replace(/　/g
   });
 
   await redis.connect();
+
+  const skip = new Set(
+    (process.argv.find(arg => arg.startsWith('--skip='))?.slice(7) ?? '')
+      .split(',').filter(name => name !== '')
+  );
+
+  if (skip.size > 0) {
+    console.log(`backfill-enrich: skipping ${[...skip].join(', ')}`);
+  }
 
   const urls = await redis.ZRANGE('realtime:pages', 0, -1, { REV: true });
   console.log(`backfill-enrich: ${urls.length} articles in realtime:pages`);
@@ -143,22 +153,28 @@ const cleanString = (str: string) => str.replace(/[ …\.]/g, '').replace(/　/g
     };
 
     try {
-      const providers = hostname.endsWith('ctee.com.tw') === true ?
-        [viaLinkPeek, viaOpenGraph] :
-        [viaExabase, viaLinkPeek, viaOpenGraph];
+      const providers: [string, () => Promise<boolean>][] =
+        hostname.endsWith('ctee.com.tw') === true ?
+        [['linkpeek', viaLinkPeek], ['opengraph', viaOpenGraph]] :
+        [['exabase', viaExabase], ['linkpeek', viaLinkPeek],
+         ['opengraph', viaOpenGraph]];
 
-      let done = false;
+      let done: string | undefined;
 
-      for (const provider of providers) {
+      for (const [name, provider] of providers) {
+        if (skip.has(name) === true) {
+          continue;
+        }
+
         if (await provider() === true) {
-          done = true;
+          done = name;
           break;
         }
       }
 
-      if (done === true) {
+      if (done !== undefined) {
         enriched++;
-        console.log('backfill-enrich ok', url);
+        console.log('backfill-enrich ok', done, url);
       } else {
         failed++;
         console.warn('backfill-enrich failed', url);

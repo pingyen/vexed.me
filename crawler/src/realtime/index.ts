@@ -590,12 +590,15 @@ const crawlCandidates = async () => {
         };
 
         try {
-          const providers = new URL(url).hostname.endsWith('ctee.com.tw') === true ?
-            [viaLinkPeek, viaOpenGraph] :
-            [viaExabase, viaLinkPeek, viaOpenGraph];
+          const providers: [string, () => Promise<boolean>][] =
+            new URL(url).hostname.endsWith('ctee.com.tw') === true ?
+            [['linkpeek', viaLinkPeek], ['opengraph', viaOpenGraph]] :
+            [['exabase', viaExabase], ['linkpeek', viaLinkPeek],
+             ['opengraph', viaOpenGraph]];
 
-          for (const provider of providers) {
+          for (const [name, provider] of providers) {
             if (await provider() === true) {
+              console.log('realtime og enrich', name, url);
               break;
             }
           }
