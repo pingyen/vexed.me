@@ -43,8 +43,41 @@ puppeteer.use(StealthPlugin());
         req.continue();
       });
 
+      // Track the latest main-frame navigation response: a
+      // Cloudflare challenge navigates again after passing, and
+      // the first response is the challenge page, not the target.
+      let response: Awaited<ReturnType<typeof page.goto>> = null;
+      page.on('response', res => {
+        if (res.request().isNavigationRequest() === true &&
+            res.frame() === page.mainFrame()) {
+          response = res;
+        }
+      });
+
       await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 20000 });
-      stdout.write(JSON.stringify({ url: page.url(), content: await page.content() }));
+
+      // Cloudflare serves a "Just a moment..." challenge to this
+      // host (ctee sitemap and articles). domcontentloaded fires
+      // on the challenge page itself, so wait for it to clear
+      // before reading content. If it never clears, fall through
+      // with whatever is there and let the caller see the failure.
+      if ((await page.title()) === 'Just a moment...') {
+        await page.waitForFunction(
+          () => document.title !== 'Just a moment...',
+          { timeout: 15000 }
+        ).catch(() => undefined);
+      }
+
+      // Chromium renders XML (sitemaps/feeds) in its viewer, so
+      // page.content() returns viewer HTML that is not parseable
+      // as XML. Take the raw response body for XML instead;
+      // HTML pages keep the rendered content.
+      const contentType = response?.headers()['content-type'] ?? '';
+      const content = contentType.includes('xml') === true && response !== null
+        ? await response.text()
+        : await page.content();
+
+      stdout.write(JSON.stringify({ url: page.url(), content }));
     } catch (e) {
       stderr.write(typeof e === 'string' ? e : (e as Error).toString());
     } finally {
