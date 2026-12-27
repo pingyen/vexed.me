@@ -456,8 +456,9 @@ const crawlCandidates = async () => {
           const cleanDescription2 = article.cleanDescription;
 
           if (cleanDescription === cleanDescription2 ||
-              cleanDescription.startsWith(cleanDescription2) === true ||
-              cleanDescription2.startsWith(cleanDescription) === true) {
+              (typeof cleanDescription === 'string' && typeof cleanDescription2 === 'string' &&
+               (cleanDescription.startsWith(cleanDescription2) === true ||
+                cleanDescription2.startsWith(cleanDescription) === true))) {
             console.warn('realtime dup', url, base, article, timestamp, key, image);
             slot = 'dups';
             break;
