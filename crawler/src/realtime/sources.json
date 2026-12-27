@@ -101,12 +101,12 @@
         "url": "https://www.ctee.com.tw/sitemaps/sitemap_newstoday.xml",
         "selectors": {
           "root": "url",
-          "url": "loc",
-          "date": "publication_date"
+          "url": "loc"
         },
         "pathnamePrefixes": [
           "/news/"
-        ]
+        ],
+        "limit": 100
       }
     ],
     "timeOffset": -28800,

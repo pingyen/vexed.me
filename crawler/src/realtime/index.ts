@@ -11,7 +11,9 @@ interface SourceXML {
   url: string,
   selectors: { [key: string]: string },
   pathnamePrefixes: string[],
-  pathnameSuffixes?: string[]
+  pathnameSuffixes?: string[],
+  // Only consider the first N entries (feeds are newest-first).
+  limit?: number
 };
 
 interface Source {
@@ -113,7 +115,8 @@ const gatherUrls = async () => {
 
         window = dom.window;
 
-        const nodes = window.document.querySelectorAll(selectors.root);
+        const nodes = [...window.document.querySelectorAll(selectors.root)]
+          .slice(0, xml.limit);
 
         for (const node of nodes) {
           const textContent = node.querySelector(selectors.url)?.textContent ?? null;
@@ -134,14 +137,23 @@ const gatherUrls = async () => {
               continue;
             }
 
-            const date = node.querySelector(selectors.date)?.textContent;
+            // Without a date selector the feed's own dates are
+            // unusable (ctee sitemap publication_date has a
+            // 12-hour clock and the month in the minute field),
+            // so queue by first-seen time instead; the article
+            // timestamp still comes from the article page.
+            const date = selectors.date === undefined ?
+              undefined :
+              node.querySelector(selectors.date)?.textContent;
 
-            if (typeof date !== 'string') {
+            if (selectors.date !== undefined && typeof date !== 'string') {
               console.warn("realtime typeof date !== 'string'", key, xml, url, node.outerHTML, date);
               continue;
             }
 
-            const timestamp = Date.parse(date) / 1000;
+            const timestamp = date === undefined ?
+              Date.now() / 1000 :
+              Date.parse(date) / 1000;
 
             if (isNaN(timestamp) === true) {
               console.warn('realtime isNaN(timestamp) === true', key, xml, url, date);
@@ -168,8 +180,8 @@ const gatherUrls = async () => {
               id = textContent;
             }
 
-            if (await redis.EXISTS(`realtime:article:${id}`) > 0 /*||
-                /* await redis.HEXISTS('realtime:candidates', id) === true || */) {
+            if (await redis.EXISTS(`realtime:article:${id}`) > 0 ||
+                await redis.HEXISTS('realtime:candidates', id) > 0) {
               continue;
             }
 
