@@ -479,6 +479,122 @@ const crawlCandidates = async () => {
         }
       }
 
+      // Google News entries have no image/description. Enrich
+      // via link-preview APIs with fallback (verified
+      // 2026-12-28): Exabase (20k/month free, EXABASE_API_KEY)
+      // scrapes chinatimes/upmedia but not ctee; LinkPeek
+      // (100/day free, LINKPEEK_API_KEY) and opengraph.to
+      // (free, no key, 10 req/hour/IP) scrape ctee past
+      // Cloudflare. ctee tries LinkPeek then opengraph.to;
+      // the others try Exabase, LinkPeek, then opengraph.to.
+      // opengraph.to request times are tracked in Redis to
+      // stay under its limit; whatever still fails stays plain.
+      if (slot === 'pages' && map.title !== undefined) {
+        const enrich = async (description?: string | null, image?: string) => {
+          if (typeof description === 'string' || image !== undefined) {
+            article.description = description ?? undefined;
+            article.image = image;
+            article.cleanDescription = typeof description === 'string' ?
+              cleanString(description) : undefined;
+            redis.SET(`realtime:article:${url}`, JSON.stringify(article));
+            return true;
+          }
+
+          return false;
+        };
+
+        const viaExabase = async () => {
+          if (process.env.EXABASE_API_KEY === undefined) {
+            return false;
+          }
+
+          const response = await fetch(
+            `https://api.exabase.io/v2/link?url=${encodeURIComponent(url)}`,
+            {
+              headers: { 'X-Api-Key': process.env.EXABASE_API_KEY },
+              signal: AbortSignal.timeout(10000)
+            }
+          );
+
+          if (response.ok === false) {
+            return false;
+          }
+
+          const data = await response.json() as {
+            description?: string | null,
+            image?: { url?: string } | null
+          };
+
+          return enrich(data.description, data.image?.url);
+        };
+
+        const viaLinkPeek = async () => {
+          if (process.env.LINKPEEK_API_KEY === undefined) {
+            return false;
+          }
+
+          const response = await fetch(
+            `https://linkpeek-api.linkpeek.workers.dev/v1/preview?url=${encodeURIComponent(url)}`,
+            {
+              headers: { 'X-API-Key': process.env.LINKPEEK_API_KEY },
+              signal: AbortSignal.timeout(10000)
+            }
+          );
+
+          if (response.ok === false) {
+            return false;
+          }
+
+          const data = await response.json() as {
+            description?: string | null,
+            image?: string | null
+          };
+
+          return enrich(data.description, data.image ?? undefined);
+        };
+
+        const viaOpenGraph = async () => {
+          const hourAgo = Date.now() / 1000 - 3600;
+          await redis.ZREMRANGEBYSCORE('realtime:og-requests', '-inf', hourAgo);
+
+          if (await redis.ZCARD('realtime:og-requests') >= 10) {
+            return false;
+          }
+
+          redis.ZADD('realtime:og-requests', { score: Date.now() / 1000, value: url });
+
+          const response = await fetch(
+            `https://www.opengraph.to/api/v1/og?url=${encodeURIComponent(url)}`,
+            { signal: AbortSignal.timeout(10000) }
+          );
+
+          if (response.ok === false) {
+            return false;
+          }
+
+          const data = await response.json() as {
+            description?: string | null,
+            image?: { url?: string } | null
+          };
+
+          return enrich(data.description, data.image?.url);
+        };
+
+        try {
+          const providers = new URL(url).hostname.endsWith('ctee.com.tw') === true ?
+            [viaLinkPeek, viaOpenGraph] :
+            [viaExabase, viaLinkPeek, viaOpenGraph];
+
+          for (const provider of providers) {
+            if (await provider() === true) {
+              break;
+            }
+          }
+        } catch (e) {
+          console.warn('realtime og enrich', e, url);
+        }
+      }
+
       redis.HDEL('realtime:candidates', url);
     } catch (e) {
       console.warn('realtime', e, url, map);

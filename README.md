@@ -109,3 +109,30 @@ docker compose -f docker/compose/base.yml -f docker/compose/prod.yml logs -n 100
 ```
 docker compose -f docker/compose/base.yml -f docker/compose/prod.yml logs -n 1000 -t -f web
 ```
+
+### Environment
+
+The crawler enriches Google News entries (chinatimes, ctee, upmedia)
+with og:image/description via link-preview APIs. Keys go in `.env`
+in the repo root (gitignored, never commit it):
+
+```
+EXABASE_API_KEY=...
+LINKPEEK_API_KEY=...
+```
+
+- Exabase: sign up at https://exabase.io, copy the API key from the
+  dashboard. Free tier 20,000 link previews/month. Scrapes
+  chinatimes/upmedia, not ctee.
+- LinkPeek: register with one request, no account. Free tier
+  100 requests/day. Scrapes ctee.
+
+```
+curl -X POST https://linkpeek-api.linkpeek.workers.dev/v1/register \
+  -H "Content-Type: application/json" \
+  -d '{"email":"user@example.org"}'
+```
+
+The returned key cannot be recovered; register again for a new one.
+opengraph.to needs no key (10 requests/hour/IP) and is the last
+fallback. Without keys, entries simply stay without image/description.

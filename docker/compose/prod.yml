@@ -44,6 +44,8 @@ services:
     restart: unless-stopped
     environment:
       - NODE_OPTIONS=--max-old-space-size=256
+      - EXABASE_API_KEY
+      - LINKPEEK_API_KEY
     deploy:
       resources:
         limits:
