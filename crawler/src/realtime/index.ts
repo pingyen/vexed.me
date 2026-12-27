@@ -193,6 +193,7 @@ const gatherUrls = async () => {
               const decoded = new URL(id);
 
               if (decoded.hostname !== new URL(source.url).hostname ||
+                  decoded.pathname === '/' ||
                   xml.pathnamePrefixes.some(item => decoded.pathname.startsWith(item)) === false) {
                 continue;
               }
