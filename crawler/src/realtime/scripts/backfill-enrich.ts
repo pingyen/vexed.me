@@ -62,7 +62,15 @@ const cleanString = (str: string) => str.replace(/[ …\.]/g, '').replace(/　/g
     }
 
     const enrich = async (description?: string | null, image?: string) => {
-      if (typeof description === 'string' || image !== undefined) {
+      if (description === null || (typeof description === 'string' && description.trim() === '')) {
+        description = undefined;
+      }
+
+      if (image !== undefined && image.trim() === '') {
+        image = undefined;
+      }
+
+      if (description !== undefined || image !== undefined) {
         article.description = description ?? article.description;
         article.image = image ?? article.image;
         article.cleanDescription = typeof article.description === 'string' ?
@@ -185,37 +193,36 @@ const cleanString = (str: string) => str.replace(/[ …\.]/g, '').replace(/　/g
       return enrich(description, image);
     };
 
-    try {
-      const providers: [string, () => Promise<boolean>][] =
-        hostname.endsWith('ctee.com.tw') === true ?
-        [['scrapingant', viaScrapingAnt], ['linkpeek', viaLinkPeek],
-         ['opengraph', viaOpenGraph]] :
-        [['exabase', viaExabase], ['linkpeek', viaLinkPeek],
-         ['opengraph', viaOpenGraph], ['scrapingant', viaScrapingAnt]];
+    const providers: [string, () => Promise<boolean>][] =
+      hostname.endsWith('ctee.com.tw') === true ?
+      [['scrapingant', viaScrapingAnt], ['linkpeek', viaLinkPeek],
+       ['opengraph', viaOpenGraph]] :
+      [['exabase', viaExabase], ['linkpeek', viaLinkPeek],
+       ['opengraph', viaOpenGraph], ['scrapingant', viaScrapingAnt]];
 
-      let done: string | undefined;
+    let done: string | undefined;
 
-      for (const [name, provider] of providers) {
-        if (skip.has(name) === true) {
-          continue;
-        }
+    for (const [name, provider] of providers) {
+      if (skip.has(name) === true) {
+        continue;
+      }
 
+      try {
         if (await provider() === true) {
           done = name;
           break;
         }
+      } catch (e) {
+        console.warn('backfill-enrich', name, e, url);
       }
+    }
 
-      if (done !== undefined) {
-        enriched++;
-        console.log('backfill-enrich ok', done, url);
-      } else {
-        failed++;
-        console.warn('backfill-enrich failed', url);
-      }
-    } catch (e) {
+    if (done !== undefined) {
+      enriched++;
+      console.log('backfill-enrich ok', done, url);
+    } else {
       failed++;
-      console.warn('backfill-enrich', e, url);
+      console.warn('backfill-enrich failed', url);
     }
 
     await new Promise(resolve => setTimeout(resolve, 1000));

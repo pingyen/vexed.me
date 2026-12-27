@@ -503,7 +503,15 @@ const crawlCandidates = async () => {
       // fails stays plain.
       if (slot === 'pages' && map.title !== undefined) {
         const enrich = async (description?: string | null, image?: string) => {
-          if (typeof description === 'string' || image !== undefined) {
+          if (description === null || (typeof description === 'string' && description.trim() === '')) {
+            description = undefined;
+          }
+
+          if (image !== undefined && image.trim() === '') {
+            image = undefined;
+          }
+
+          if (description !== undefined || image !== undefined) {
             article.description = description ?? undefined;
             article.image = image;
             article.cleanDescription = typeof description === 'string' ?
@@ -622,22 +630,22 @@ const crawlCandidates = async () => {
           return enrich(description, image);
         };
 
-        try {
-          const providers: [string, () => Promise<boolean>][] =
-            new URL(url).hostname.endsWith('ctee.com.tw') === true ?
-            [['scrapingant', viaScrapingAnt], ['linkpeek', viaLinkPeek],
-             ['opengraph', viaOpenGraph]] :
-            [['exabase', viaExabase], ['linkpeek', viaLinkPeek],
-             ['opengraph', viaOpenGraph], ['scrapingant', viaScrapingAnt]];
+        const providers: [string, () => Promise<boolean>][] =
+          new URL(url).hostname.endsWith('ctee.com.tw') === true ?
+          [['scrapingant', viaScrapingAnt], ['linkpeek', viaLinkPeek],
+           ['opengraph', viaOpenGraph]] :
+          [['exabase', viaExabase], ['linkpeek', viaLinkPeek],
+           ['opengraph', viaOpenGraph], ['scrapingant', viaScrapingAnt]];
 
-          for (const [name, provider] of providers) {
+        for (const [name, provider] of providers) {
+          try {
             if (await provider() === true) {
               console.log('realtime og enrich', name, url);
               break;
             }
+          } catch (e) {
+            console.warn('realtime og enrich', name, e, url);
           }
-        } catch (e) {
-          console.warn('realtime og enrich', e, url);
         }
       }
 
