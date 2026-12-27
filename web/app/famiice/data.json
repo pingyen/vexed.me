@@ -6669,15 +6669,6 @@
     "specialShape": false
   },
   {
-    "name": "全家桃園文中店",
-    "address": "桃園市桃園區文中路４０９－１號",
-    "zipCode": 330,
-    "latitude": 24.994889999999998,
-    "longitude": 121.283915,
-    "twoFlavors": true,
-    "specialShape": false
-  },
-  {
     "name": "全家桃園東陽店",
     "address": "桃園市桃園區成功路二段６９號１樓",
     "zipCode": 330,
@@ -12992,15 +12983,6 @@
     "zipCode": 812,
     "latitude": 22.582157,
     "longitude": 120.354867,
-    "twoFlavors": false,
-    "specialShape": false
-  },
-  {
-    "name": "全家高雄宏光店",
-    "address": "高雄市小港區漢民路７８６號",
-    "zipCode": 812,
-    "latitude": 22.56816235,
-    "longitude": 120.36379471,
     "twoFlavors": false,
     "specialShape": false
   },
