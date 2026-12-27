@@ -113,8 +113,9 @@ docker compose -f docker/compose/base.yml -f docker/compose/prod.yml logs -n 100
 ### Environment
 
 The crawler enriches Google News entries (chinatimes, ctee, upmedia)
-with og:image/description via link-preview APIs. Keys go in `.env`
-in the repo root (gitignored, never commit it):
+with og:image/description via link-preview APIs. Keys go in
+`docker/compose/.env` (the compose project directory; gitignored,
+never commit it):
 
 ```
 EXABASE_API_KEY=...
