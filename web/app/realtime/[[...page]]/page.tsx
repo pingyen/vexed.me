@@ -232,7 +232,7 @@ export default async function Page(props: { params: Promise<{ page?: string[] }>
         {chunks.map((chunk, chunkIndex) => {
           const adIndex = (chunkIndex + 1) * 5;
           const adId = adIndex <= articleCount ? adIds.get(adIndex) : undefined;
-          return <div key={chunkIndex} className="xl:flex">
+          return <div key={chunkIndex} className="xl:flex xl:not-first:-mt-3">
             <div className="flex-1 min-w-0">
               {chunk.map(({ url, timestamp, title, source, image, description }, index) =>
                 <a key={index} href={url} target="_blank">
