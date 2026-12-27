@@ -1,18 +1,8 @@
-FROM ghcr.io/puppeteer/puppeteer AS base
+FROM node:22-slim AS base
 
-ENV TINI_VERSION v0.19.0
-
-ADD https://github.com/krallin/tini/releases/download/${TINI_VERSION}/tini /tini
-
-USER root
-
-RUN chmod +x /tini
-
-USER pptruser
+USER node
 
 WORKDIR /app
-
-ENTRYPOINT ["/tini", "--"]
 
 
 FROM base AS dev
@@ -22,11 +12,11 @@ CMD ["bash"]
 
 FROM base AS prod
 
-COPY --chown=pptruser:pptruser package.json package-lock.json ./
+COPY --chown=node:node package.json package-lock.json ./
 
 RUN npm ci
 
-COPY --chown=pptruser:pptruser . .
+COPY --chown=node:node . .
 
 RUN npm run build
 

@@ -130,9 +130,12 @@ const gatherUrls = async () => {
             const url = new URL(textContent);
             const pathname = url.pathname;
 
-            if (pathname === '/' || xml.pathnamePrefixes.some(item => pathname.startsWith(item)) === false ||
+            // Google News links are redirects; pathnamePrefixes
+            // apply to the decoded publisher URL below instead.
+            if (url.hostname !== 'news.google.com' &&
+                (pathname === '/' || xml.pathnamePrefixes.some(item => pathname.startsWith(item)) === false ||
                 (xml.pathnameSuffixes !== undefined &&
-                 xml.pathnameSuffixes.some(item => pathname.endsWith(item)) === false)) {
+                 xml.pathnameSuffixes.some(item => pathname.endsWith(item)) === false))) {
               /* console.warn('realtime pathname mismatch', key, xml, url); */
               continue;
             }
@@ -166,8 +169,17 @@ const gatherUrls = async () => {
             }
 
             let id;
+            let title: string | undefined;
 
             if (url.hostname === 'news.google.com') {
+              // Decoding costs two Google requests per article
+              // and rate-limits hard; never decode the same
+              // redirect link twice. Seen links expire with
+              // articles in expireArticles().
+              if (await redis.ZSCORE('realtime:gnews-seen', textContent) !== null) {
+                continue;
+              }
+
               const result = await decoder.decode(textContent);
 
               if (result.status === false) {
@@ -176,6 +188,29 @@ const gatherUrls = async () => {
               }
 
               id = result.decoded_url;
+              redis.ZADD('realtime:gnews-seen', { score: timestamp, value: textContent });
+
+              const decoded = new URL(id);
+
+              if (decoded.hostname !== new URL(source.url).hostname ||
+                  xml.pathnamePrefixes.some(item => decoded.pathname.startsWith(item)) === false) {
+                continue;
+              }
+
+              // chinatimes/ctee article pages are unreachable
+              // from this host (Cloudflare challenge / browser
+              // timeouts dominating each crawl round), so these
+              // candidates carry the RSS title and crawlCandidates
+              // ingests them without fetching the article page.
+              // Google News titles end with "- <section> - <source>"
+              // or "- <source>"; strip that suffix.
+              title = node.querySelector(selectors.title)?.textContent
+                ?.replace(/\s*-\s*[^-]*-\s*(中時新聞網|工商時報|上報)$/, '')
+                .replace(/\s*-\s*(中時新聞網|工商時報|上報)$/, '');
+
+              if (title === undefined || title === '') {
+                continue;
+              }
             } else {
               id = textContent;
             }
@@ -185,9 +220,10 @@ const gatherUrls = async () => {
               continue;
             }
 
-            const map: { source: string, timestamp: number } = {
+            const map: { source: string, timestamp: number, title?: string } = {
               source: key,
-              timestamp
+              timestamp,
+              title
             };
 
             redis.HSET('realtime:candidates', id, JSON.stringify(map));
@@ -239,7 +275,12 @@ const crawlCandidates = async () => {
     let window: DOMWindow | null = null;
 
     try {
-      const result = await fetchContent(url, source.method) as Result;
+      // Candidates with a title came from Google News RSS and
+      // their article pages are unreachable; ingest from the
+      // feed metadata (no image/description) instead of fetching.
+      const result = map.title !== undefined
+        ? { url, content: `<meta property="og:title" content="${map.title.replace(/"/g, '&quot;')}">` }
+        : await fetchContent(url, source.method) as Result;
       const content = fixHTML(result.content);
       const dom = new JSDOM(content);
 
@@ -467,6 +508,8 @@ const expireArticles = async () => {
       promises.push(redis.DEL(`realtime:article:${url}`));
     }
   }
+
+  promises.push(redis.ZREMRANGEBYSCORE('realtime:gnews-seen', '-inf', expiry));
 
   await Promise.all(promises);
 
