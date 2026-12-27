@@ -494,10 +494,13 @@ const crawlCandidates = async () => {
       // scrapes chinatimes/upmedia but not ctee; LinkPeek
       // (100/day free, LINKPEEK_API_KEY) and opengraph.to
       // (free, no key, 10 req/hour/IP) scrape ctee past
-      // Cloudflare. ctee tries LinkPeek then opengraph.to;
-      // the others try Exabase, LinkPeek, then opengraph.to.
-      // opengraph.to request times are tracked in Redis to
-      // stay under its limit; whatever still fails stays plain.
+      // Cloudflare; ScrapingAnt (10k credits/month free,
+      // SCRAPINGANT_API_KEY) returns the article HTML itself.
+      // ctee tries ScrapingAnt, LinkPeek, then opengraph.to;
+      // the others try Exabase, LinkPeek, opengraph.to, then
+      // ScrapingAnt. opengraph.to request times are tracked
+      // in Redis to stay under its limit; whatever still
+      // fails stays plain.
       if (slot === 'pages' && map.title !== undefined) {
         const enrich = async (description?: string | null, image?: string) => {
           if (typeof description === 'string' || image !== undefined) {
@@ -589,12 +592,43 @@ const crawlCandidates = async () => {
           return enrich(data.description, data.image?.url);
         };
 
+        const viaScrapingAnt = async () => {
+          if (process.env.SCRAPINGANT_API_KEY === undefined) {
+            return false;
+          }
+
+          const response = await fetch(
+            `https://api.scrapingant.com/v2/general?url=${encodeURIComponent(url)}&browser=false`,
+            {
+              headers: { 'x-api-key': process.env.SCRAPINGANT_API_KEY },
+              signal: AbortSignal.timeout(15000)
+            }
+          );
+
+          if (response.ok === false) {
+            return false;
+          }
+
+          const dom = new JSDOM(await response.text());
+          const document = dom.window.document;
+          const description =
+            (document.querySelector('meta[property="og:description"]') ??
+            document.querySelector('meta[name="description"]'))?.getAttribute('content') ?? undefined;
+          const image =
+            document.querySelector('meta[property="og:image"]')?.getAttribute('content') ?? undefined;
+
+          dom.window.close();
+
+          return enrich(description, image);
+        };
+
         try {
           const providers: [string, () => Promise<boolean>][] =
             new URL(url).hostname.endsWith('ctee.com.tw') === true ?
-            [['linkpeek', viaLinkPeek], ['opengraph', viaOpenGraph]] :
+            [['scrapingant', viaScrapingAnt], ['linkpeek', viaLinkPeek],
+             ['opengraph', viaOpenGraph]] :
             [['exabase', viaExabase], ['linkpeek', viaLinkPeek],
-             ['opengraph', viaOpenGraph]];
+             ['opengraph', viaOpenGraph], ['scrapingant', viaScrapingAnt]];
 
           for (const [name, provider] of providers) {
             if (await provider() === true) {

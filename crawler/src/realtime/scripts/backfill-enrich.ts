@@ -6,11 +6,13 @@
 //     exec crawler node dist/realtime/scripts/backfill-enrich.js
 // Idempotent: articles that already have image and description
 // are skipped. Pass --skip=linkpeek,opengraph to skip providers
-// for this run (e.g. when a quota is exhausted). LinkPeek free tier is 100/day, so a large backlog
+// for this run (e.g. when a quota is exhausted; provider names:
+// exabase, linkpeek, opengraph, scrapingant). LinkPeek free tier is 100/day, so a large backlog
 // may need more than one day; opengraph.to budget is shared with
 // the crawler via realtime:og-requests.
 
 import { createClient } from 'redis';
+import { JSDOM } from 'jsdom';
 
 const cleanString = (str: string) => str.replace(/[ …\.]/g, '').replace(/　/g, ' ').toLowerCase();
 
@@ -152,12 +154,44 @@ const cleanString = (str: string) => str.replace(/[ …\.]/g, '').replace(/　/g
       return enrich(data.description, data.image?.url);
     };
 
+    const viaScrapingAnt = async () => {
+      if (process.env.SCRAPINGANT_API_KEY === undefined) {
+        return false;
+      }
+
+      const response = await fetch(
+        `https://api.scrapingant.com/v2/general?url=${encodeURIComponent(url)}&browser=false`,
+        {
+          headers: { 'x-api-key': process.env.SCRAPINGANT_API_KEY },
+          signal: AbortSignal.timeout(15000)
+        }
+      );
+
+      if (response.ok === false) {
+        console.warn('backfill-enrich scrapingant', response.status, url);
+        return false;
+      }
+
+      const dom = new JSDOM(await response.text());
+      const document = dom.window.document;
+      const description =
+        (document.querySelector('meta[property="og:description"]') ??
+          document.querySelector('meta[name="description"]'))?.getAttribute('content') ?? undefined;
+      const image =
+        document.querySelector('meta[property="og:image"]')?.getAttribute('content') ?? undefined;
+
+      dom.window.close();
+
+      return enrich(description, image);
+    };
+
     try {
       const providers: [string, () => Promise<boolean>][] =
         hostname.endsWith('ctee.com.tw') === true ?
-        [['linkpeek', viaLinkPeek], ['opengraph', viaOpenGraph]] :
+        [['scrapingant', viaScrapingAnt], ['linkpeek', viaLinkPeek],
+         ['opengraph', viaOpenGraph]] :
         [['exabase', viaExabase], ['linkpeek', viaLinkPeek],
-         ['opengraph', viaOpenGraph]];
+         ['opengraph', viaOpenGraph], ['scrapingant', viaScrapingAnt]];
 
       let done: string | undefined;
 

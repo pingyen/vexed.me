@@ -120,6 +120,7 @@ never commit it):
 ```
 EXABASE_API_KEY=...
 LINKPEEK_API_KEY=...
+SCRAPINGANT_API_KEY=...
 ```
 
 - Exabase: sign up at https://exabase.io, copy the API key from the
@@ -135,5 +136,10 @@ curl -X POST https://linkpeek-api.linkpeek.workers.dev/v1/register \
 ```
 
 The returned key cannot be recovered; register again for a new one.
-opengraph.to needs no key (10 requests/hour/IP) and is the last
-fallback. Without keys, entries simply stay without image/description.
+- ScrapingAnt: sign up at https://scrapingant.com, copy the API key
+  from the dashboard. Free tier 10,000 credits/month (plain HTML
+  is 1 credit). Returns the article HTML; scrapes ctee, so it is
+  ctee's first provider and the last fallback for the others.
+
+opengraph.to needs no key (10 requests/hour/IP) and is a fallback.
+Without keys, entries simply stay without image/description.
