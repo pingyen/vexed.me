@@ -186,22 +186,11 @@
     "url": "https://www.ettoday.net",
     "xmls": [
       {
-        "url": "https://www.ettoday.net/news-sitemap.xml",
+        "url": "https://www.ettoday.net/rssfeed/realtime.xml",
         "selectors": {
-          "root": "url",
-          "url": "loc",
-          "date": "publication_date"
-        },
-        "pathnamePrefixes": [
-          "/news/"
-        ]
-      },
-      {
-        "url": "https://finance.ettoday.net/news-sitemap.xml",
-        "selectors": {
-          "root": "url",
-          "url": "loc",
-          "date": "publication_date"
+          "root": "item",
+          "url": "link",
+          "date": "pubDate"
         },
         "pathnamePrefixes": [
           "/news/"
