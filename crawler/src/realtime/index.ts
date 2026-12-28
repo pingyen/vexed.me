@@ -383,6 +383,17 @@ const crawlCandidates = async () => {
         continue;
       }
 
+      // LTN serves a 200 error page (og:title "網址錯誤 - 自由娛樂")
+      // for article URLs that are in the RSS feed before the
+      // article itself is published. Dropping the candidate
+      // lets gatherUrls re-queue it next round, by which time
+      // the real article is usually live.
+      if (/^網址錯誤(\s*-.*)?$/.test(title) === true) {
+        console.warn('realtime error page title', url, map, title);
+        redis.HDEL('realtime:candidates', url);
+        continue;
+      }
+
       const image =
         document.querySelector('meta[property="og:image"]')?.getAttribute('content') ||
         jsonLd.thumbnailUrl ||
@@ -692,5 +703,4 @@ export default {
   crawlCandidates,
   expireArticles
 };
-
 
