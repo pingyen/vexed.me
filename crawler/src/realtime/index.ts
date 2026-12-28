@@ -213,8 +213,8 @@ const gatherUrls = async () => {
               // Google News titles end with "- <section> - <source>"
               // or "- <source>"; strip that suffix.
               title = node.querySelector(selectors.title)?.textContent
-                ?.replace(/\s*-\s*[^-]*-\s*(中時新聞網|工商時報|上報)$/, '')
-                .replace(/\s*-\s*(中時新聞網|工商時報|上報)$/, '');
+                ?.replace(/\s*-\s*[^-]*-\s*(中時新聞網|工商時報|上報Up Media|上報)$/, '')
+                .replace(/\s*-\s*(中時新聞網|工商時報|上報Up Media|上報)$/, '');
 
               if (title === undefined || title === '') {
                 continue;
