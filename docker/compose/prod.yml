@@ -34,7 +34,7 @@ services:
     deploy:
       resources:
         limits:
-          memory: 128m
+          memory: 192m
   crawler:
     build:
       target: prod
@@ -43,16 +43,16 @@ services:
       backend:
     restart: unless-stopped
     environment:
-      - NODE_OPTIONS=--max-old-space-size=256
+      - NODE_OPTIONS=--max-old-space-size=192
       - EXABASE_API_KEY
       - LINKPEEK_API_KEY
       - SCRAPINGANT_API_KEY
     deploy:
       resources:
         limits:
-          memory: 512m
+          memory: 256m
           cpus: '0.75'
-    memswap_limit: 512m
+    memswap_limit: 256m
   web:
     build:
       target: prod
@@ -65,7 +65,7 @@ services:
     deploy:
       resources:
         limits:
-          memory: 192m
+          memory: 256m
 
 networks:
   frontend:
