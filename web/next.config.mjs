@@ -1,6 +1,11 @@
 /** @type {import('next').NextConfig} */
 
 const nextConfig = {
+  // Default in-memory ISR cache is 50MB; with thousands of
+  // /realtime paths it fills up and inflates web RSS. The
+  // filesystem cache still serves revalidations.
+  cacheMaxMemorySize: 10 * 1024 * 1024,
+
   async headers() {
     return [
       {

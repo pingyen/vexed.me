@@ -62,6 +62,8 @@ services:
         ipv4_address: 172.16.0.168
       backend:
     restart: unless-stopped
+    environment:
+      - NODE_OPTIONS=--max-old-space-size=128
     deploy:
       resources:
         limits:

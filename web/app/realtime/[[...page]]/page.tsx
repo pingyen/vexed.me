@@ -1,5 +1,6 @@
-import { readFile } from 'fs/promises';
 import { createClient } from 'redis';
+import ignoreImagesJson from './ignoreImages.json';
+import titleEndingsJson from './titleEndings.json';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -7,6 +8,38 @@ import Ad from '../../../components/ad';
 import Time from './time';
 import Img from './img';
 import Client from './client';
+
+const ignoreImages = new Set<string>(ignoreImagesJson);
+const titleEndings = new Map<string, string[]>(Object.entries(titleEndingsJson));
+
+// One shared Redis connection for the whole process. The previous
+// per-render connect/disconnect leaked the connection whenever
+// notFound() threw before disconnect() ran. globalThis keeps a
+// single client across module reloads in dev.
+type RedisClient = ReturnType<typeof createClient>;
+
+const globalForRedis = globalThis as typeof globalThis & {
+  redis?: Promise<RedisClient>
+};
+
+const getRedis = (): Promise<RedisClient> => {
+  if (globalForRedis.redis === undefined) {
+    const client = createClient({
+      url: 'redis://redis'
+    });
+
+    client.on('error', error => {
+      console.error('Redis client error', error);
+    });
+
+    globalForRedis.redis = client.connect().catch(error => {
+      globalForRedis.redis = undefined;
+      throw error;
+    });
+  }
+
+  return globalForRedis.redis;
+};
 
 const categories = [
   { slug: 'finance', name: '財經' },
@@ -104,17 +137,7 @@ export default async function Page(props: { params: Promise<{ page?: string[] }>
   const { category, page } = parseParams(params.page);
   const basePath = category === undefined ? '/realtime' : `/realtime/${category.slug}`;
   const pagesKey = category === undefined ? 'realtime:pages' : `realtime:pages:${category.slug}`;
-  const [redis, ignoreImages, titleEndings] = await Promise.all([
-    createClient({
-      url: 'redis://redis'
-    }).connect(),
-    new Promise<Set<string>>(async resolve => {
-      resolve(new Set(JSON.parse(await readFile('./app/realtime/[[...page]]/ignoreImages.json', 'utf8'))));
-    }),
-    new Promise<Map<string, string>>(async resolve => {
-      resolve(new Map(Object.entries(JSON.parse(await readFile('./app/realtime/[[...page]]/titleEndings.json', 'utf8')))));
-    })
-  ]);
+  const redis = await getRedis();
 
   const [sources, num] = await Promise.all([
     new Promise<Map<string, { url: string, name: string }>>(async (resolve) => {
@@ -186,8 +209,20 @@ export default async function Page(props: { params: Promise<{ page?: string[] }>
     return title;
   };
 
-  for (const url of urls) {
-    const article = JSON.parse(await redis.GET(`realtime:article:${url}`) as string);
+  const jsons = urls.length === 0
+    ? []
+    : await redis.MGET(urls.map(url => `realtime:article:${url}`));
+
+  for (const [index, url] of urls.entries()) {
+    const json = jsons[index];
+
+    // Article expired between ZRANGE and MGET; skip it instead of
+    // throwing on JSON.parse(null).
+    if (json === null) {
+      continue;
+    }
+
+    const article = JSON.parse(json);
     const image = article.image;
     const source = article.source;
 
@@ -203,8 +238,6 @@ export default async function Page(props: { params: Promise<{ page?: string[] }>
 
     articles.push(article);
   }
-
-  redis.disconnect();
 
   const chunks = [];
   const articleCount = articles.length;
