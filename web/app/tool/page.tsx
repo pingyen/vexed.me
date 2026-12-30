@@ -23,6 +23,7 @@ export default function Page() {
         <li><Link href="/tool/rsp">定期定額計算機</Link></li>
         <li><Link href="/tool/loan">貸款計算機</Link></li>
         <li><Link href="/tool/gojuon">日文 50 音對照表</Link></li>
+        <li><Link href="/tool/sun">日出日落、月出月落時間計算</Link></li>
         <li><Link href="/tool/minguo">民國、西元、日本年號對照表</Link></li>
         <li><Link href="/tool/tms">台北車站地下街位置示意圖</Link></li>
         <li><Link href="/tool/crxdl">下載 Chrome Extension</Link></li>
