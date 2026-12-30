@@ -131,8 +131,8 @@
   <rect class="exit-pill" x="392" y="258" width="94" height="20" rx="10" stroke="#d9a400"/>
   <text class="exit-text" x="439" y="272" text-anchor="middle">Y5 承德路・京站</text>
 
-  <!-- R key exits, labels in the enlarged east margin -->
-  <text class="exit-legend" x="593" y="170" text-anchor="end">↑ R 號碼遞增</text>
+  <!-- R key exits: R7/R4/R2 labels west of R strip, R1 in east margin -->
+  <text class="exit-legend" x="593" y="166" text-anchor="end">↑ R 號碼遞增</text>
 
   <circle cx="611" cy="72" r="4" fill="#fff" stroke="#e5738c" stroke-width="2"/>
   <line class="exit-leader" x1="607" y1="72" x2="592" y2="72" stroke="#e5738c"/>
@@ -140,14 +140,14 @@
   <text class="exit-text" x="546" y="76" text-anchor="middle">R7 赤峰街</text>
 
   <circle cx="611" cy="209" r="4" fill="#fff" stroke="#e5738c" stroke-width="2"/>
-  <line class="exit-leader" x1="615" y1="209" x2="688" y2="209" stroke="#e5738c"/>
-  <rect class="exit-pill" x="688" y="199" width="124" height="20" rx="10" stroke="#e5738c"/>
-  <text class="exit-text" x="750" y="213" text-anchor="middle">R4・R5 長安西路</text>
+  <polyline class="exit-leader" points="607,209 596,209 596,186 592,186" stroke="#e5738c"/>
+  <rect class="exit-pill" x="488" y="176" width="104" height="20" rx="10" stroke="#e5738c"/>
+  <text class="exit-text" x="540" y="190" text-anchor="middle">R4・R5 長安西路</text>
 
   <circle cx="611" cy="262" r="4" fill="#fff" stroke="#e5738c" stroke-width="2"/>
-  <line class="exit-leader" x1="615" y1="262" x2="688" y2="262" stroke="#e5738c"/>
-  <rect class="exit-pill" x="688" y="252" width="124" height="20" rx="10" stroke="#e5738c"/>
-  <text class="exit-text" x="750" y="266" text-anchor="middle">R2 華陰街</text>
+  <line class="exit-leader" x1="608" y1="258" x2="592" y2="238" stroke="#e5738c"/>
+  <rect class="exit-pill" x="488" y="224" width="104" height="20" rx="10" stroke="#e5738c"/>
+  <text class="exit-text" x="540" y="238" text-anchor="middle">R2 華陰街</text>
 
   <circle cx="605" cy="318" r="4" fill="#fff" stroke="#e5738c" stroke-width="2"/>
   <line class="exit-leader" x1="609" y1="316" x2="688" y2="312" stroke="#e5738c"/>
@@ -325,5 +325,5 @@
   <text x="556" y="127" text-anchor="middle" fill="#f0f0f0" font-size="12" font-weight="600">中山站</text>
 </g>
 <!-- v73: Vexed.Me watermark, bottom-left, fainter -->
-<text x="12" y="770" text-anchor="start" fill="#aaaaaa" opacity="0.08" font-size="13" font-weight="700" letter-spacing="0.5">Vexed.Me</text>
+<text x="16" y="766" text-anchor="start" fill="#aaaaaa" opacity="0.08" font-size="13" font-weight="700" letter-spacing="0.5">Vexed.Me</text>
 </svg>
