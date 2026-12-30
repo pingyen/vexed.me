@@ -233,7 +233,7 @@
 
   <circle cx="395" cy="442" r="7" fill="#1c1c1e" opacity="0.55"/><circle cx="395" cy="442" r="5" fill="#fff" stroke="#e67e22" stroke-width="2.5"/>
 
-  <line class="exit-leader" x1="545" y1="448" x2="550" y2="451" stroke="#e67e22"/><circle cx="545" cy="442" r="7" fill="#1c1c1e" opacity="0.55"/><circle cx="545" cy="442" r="5" fill="#fff" stroke="#e67e22" stroke-width="2.5"/>
+  <circle cx="545" cy="442" r="7" fill="#1c1c1e" opacity="0.55"/><circle cx="545" cy="442" r="5" fill="#fff" stroke="#e67e22" stroke-width="2.5"/>
 
   <line class="exit-leader" x1="470" y1="412" x2="470" y2="414" stroke="#e67e22"/><circle cx="470" cy="418" r="7" fill="#1c1c1e" opacity="0.55"/><circle cx="470" cy="418" r="5" fill="#fff" stroke="#e67e22" stroke-width="2.5"/>
 </g>
@@ -275,8 +275,8 @@
   <text class="dot-code" x="385" y="440" text-anchor="end" fill="#e67e22">K12</text>
   <text class="dot-code-bg" x="470" y="410" text-anchor="middle" fill="#e67e22">K5–K7</text>
   <text class="dot-code" x="470" y="410" text-anchor="middle" fill="#e67e22">K5–K7</text>
-  <text class="dot-code-bg" x="552" y="461" text-anchor="middle" fill="#e67e22">K1・K2</text>
-  <text class="dot-code" x="552" y="461" text-anchor="middle" fill="#e67e22">K1・K2</text>
+  <text class="dot-code-bg" x="552" y="457" text-anchor="middle" fill="#e67e22">K1・K2</text>
+  <text class="dot-code" x="552" y="457" text-anchor="middle" fill="#e67e22">K1・K2</text>
   <text class="dot-code-bg" x="416" y="479" text-anchor="end" fill="#64b5f6">M5</text>
   <text class="dot-code" x="416" y="479" text-anchor="end" fill="#64b5f6">M5</text>
   <text class="dot-code-bg" x="592" y="469" text-anchor="middle" fill="#64b5f6">M4</text>
