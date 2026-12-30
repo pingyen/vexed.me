@@ -8,21 +8,22 @@ export const metadata: Metadata = {
 
 export default function Page() {
   return (
-    <main className="[&>div]:text-2xl [&>div]:m-3 [&>div>input]:my-2 [&>div>input]:border [&>div>input]:border-black [&>div>input]:p-2 [&>div>input]:w-full">
-      <div className="flex flex-col xl:flex-row xl:items-start gap-3">
-        <div>
+    <main>
+      <div className="flex flex-col xl:flex-row xl:items-start xl:gap-3">
+        <div className="w-full xl:w-[860px] shrink-0">
           <h1>
-            <a href="/tms.svg" target="_blank">
+            <a href="/tms.svg" target="_blank" className="block">
               <Image
                 src="/tms.svg"
                 alt="台北車站地下街位置示意圖"
                 width={860}
                 height={780}
+                className="block w-full h-auto"
               />
             </a>
           </h1>
         </div>
-        <div className="flex-1 min-w-0">
+        <div className="flex-1 min-w-0 w-full">
         <Ad id={8676872148} />
         </div>
       </div>
