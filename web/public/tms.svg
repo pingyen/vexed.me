@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 610" width="720" height="610" font-family="'Noto Sans CJK TC','PingFang TC','Microsoft JhengHei',sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 780" width="860" height="780" font-family="'Noto Sans CJK TC','PingFang TC','Microsoft JhengHei',sans-serif">
 <style>
   .road{fill:#484848;}
   .road-label{fill:#aaaaaa;font-size:12px;}
@@ -7,36 +7,37 @@
   .sub{fill:#aaaaaa;font-size:11px;}
   .zone-label{font-size:13px;font-weight:700;}
 </style>
-<rect x="0" y="0" width="720" height="610" fill="#1c1c1e"/>
+<rect x="0" y="0" width="860" height="780" fill="#1c1c1e"/>
 
-<g transform="translate(38,38)">
+<g transform="translate(24,38)">
   <path d="M0,-18 L7,8 L0,2 L-7,8 Z" fill="#64b5f6"/>
   <text x="0" y="26" text-anchor="middle" class="label" font-size="13">北</text>
 </g>
 
-<rect class="road" x="248" y="0" width="16" height="610" opacity="0.7"/>
-<text class="road-label" x="256" y="50" text-anchor="middle">重慶北路</text>
+<rect class="road" x="248" y="0" width="16" height="780" opacity="0.7"/>
+<text class="road-label" x="256" y="54" text-anchor="middle" dominant-baseline="central" transform="rotate(90 256 54)">重慶北路</text>
+<rect class="road" x="82" y="60" width="16" height="252" opacity="0.7"/>
 <rect class="road" x="354" y="0" width="16" height="312" opacity="0.7"/>
-<text class="road-label" x="362" y="30" text-anchor="middle">太原路</text>
+<text class="road-label" x="362" y="54" text-anchor="middle" dominant-baseline="central" transform="rotate(90 362 54)">太原路</text>
 <rect class="road" x="466" y="0" width="18" height="312" opacity="0.7"/>
-<rect class="road" x="466" y="466" width="18" height="144" opacity="0.7"/>
-<text class="road-label" x="475" y="600" text-anchor="middle">館前路</text>
-<rect class="road" x="638" y="0" width="18" height="610" opacity="0.55"/>
-<rect class="road" x="560" y="466" width="18" height="144" opacity="0.55"/>
-<text class="road-label" x="569" y="600" text-anchor="middle">公園路</text>
+<rect class="road" x="466" y="466" width="18" height="314" opacity="0.7"/>
+<text class="road-label" x="475" y="600" text-anchor="middle" dominant-baseline="central" transform="rotate(90 475 600)">館前路</text>
+<rect class="road" x="638" y="0" width="18" height="780" opacity="0.55"/>
+<rect class="road" x="560" y="466" width="18" height="314" opacity="0.55"/>
+<text class="road-label" x="569" y="600" text-anchor="middle" dominant-baseline="central" transform="rotate(90 569 600)">公園路</text>
 
-<rect class="road" x="0" y="108" width="720" height="18" opacity="0.7"/>
+<rect class="road" x="0" y="108" width="860" height="18" opacity="0.7"/>
 <text class="road-label" x="300" y="102">南京西路</text>
-<rect class="road" x="0" y="200" width="720" height="18" opacity="0.7"/>
+<rect class="road" x="0" y="200" width="860" height="18" opacity="0.7"/>
 <text class="road-label" x="300" y="194">長安西路</text>
-<rect class="road" x="0" y="312" width="720" height="20"/>
-<text class="road-label" x="180" y="306">市民大道一段</text>
-<rect class="road" x="0" y="450" width="720" height="16"/>
+<rect class="road" x="0" y="312" width="860" height="20"/>
+<text class="road-label" x="274" y="306">市民大道一段</text>
+<rect class="road" x="0" y="450" width="860" height="16"/>
 <text class="road-label" x="140" y="444">忠孝西路一段</text>
 
 <polygon points="600,0 622,0 622,258 592,338 574,325 600,246" fill="#e5738c" opacity="0.9"/>
 <text x="605.5" y="128" text-anchor="middle" fill="#fff" class="zone-label" transform="rotate(90 605.5 128)">中山地下街 R區</text>
-<text class="sub" x="598" y="20" text-anchor="middle">往中山站・雙連站</text>
+<text class="sub" x="592" y="20" text-anchor="end">↑ 往雙連站</text>
 
 <rect x="492" y="248" width="88" height="60" rx="8" fill="#f2c94c" opacity="0.92"/>
 <text class="label" x="536" y="274" text-anchor="middle">京站</text>
@@ -45,15 +46,15 @@
 <rect x="66" y="310" width="534" height="24" rx="6" fill="#d9a400" opacity="0.92"/>
 <text x="333" y="327" text-anchor="middle" fill="#fff" class="zone-label">台北地下街 Y區（市民大道下方）</text>
 
-<rect x="22" y="340" width="96" height="62" rx="8" fill="#008659" opacity="0.92"/>
+<rect x="22" y="340" width="96" height="62" rx="8" fill="#008659" opacity="0.92" stroke="#3a3a3c" stroke-width="1.5"/>
 <text class="label" x="70" y="368" text-anchor="middle" font-size="13" style="fill:#ffffff">捷運北門站</text>
 <text class="sub" x="70" y="386" text-anchor="middle" style="fill:#d6f0e4">G13</text>
 
-<rect x="128" y="340" width="250" height="48" rx="8" fill="#9b7ec8" opacity="0.9"/>
+<rect x="128" y="340" width="250" height="48" rx="8" fill="#9b7ec8" opacity="0.9" stroke="#3a3a3c" stroke-width="1.5"/>
 <text x="253" y="360" text-anchor="middle" fill="#fff" class="zone-label">機捷 A1 台北車站</text>
 <text x="253" y="377" text-anchor="middle" fill="#fff" font-size="11">桃園機場捷運</text>
 
-<rect x="492" y="340" width="140" height="74" rx="10" fill="#a8c8ec" opacity="0.95"/>
+<rect x="492" y="340" width="140" height="74" rx="8" fill="#a8c8ec" opacity="0.95" stroke="#3a3a3c" stroke-width="1.5"/>
 <text class="label" x="542" y="372" text-anchor="middle" font-size="16">台北車站</text>
 <text class="sub" x="542" y="392" text-anchor="middle" style="fill:#2c4a6b">台鐵・高鐵・捷運</text>
 <rect x="598" y="348" width="28" height="18" rx="4" fill="#d32f2f"/>
@@ -65,17 +66,264 @@
 <text x="484" y="435" text-anchor="middle" fill="#fff" class="zone-label">K區地下街（站前廣場下方）</text>
 
 <rect x="200" y="446" width="330" height="24" rx="6" fill="#d63384" opacity="0.88"/>
-<text x="365" y="463" text-anchor="middle" fill="#fff" class="zone-label">站前地下街 Z區（忠孝西路下方）</text>
+<text x="345" y="463" text-anchor="middle" fill="#fff" class="zone-label">站前地下街 Z區（忠孝西路下方）</text>
 
-<rect x="490" y="480" width="56" height="50" rx="8" fill="#2c2c2e" stroke="#555" stroke-width="1.5"/>
-<text class="label" x="518" y="502" text-anchor="middle" font-size="12">新光三越</text>
-<text class="label" x="518" y="520" text-anchor="middle" font-size="12">站前店</text>
+<rect x="490" y="488" width="56" height="50" rx="8" fill="#2c2c2e" stroke="#555" stroke-width="1.5"/>
+<text class="label" x="518" y="510" text-anchor="middle" font-size="12">新光三越</text>
+<text class="label" x="518" y="528" text-anchor="middle" font-size="12">站前店</text>
 
-<circle cx="78" cy="434" r="5" fill="#64b5f6"/>
-<text class="sub" x="78" y="424" text-anchor="middle">北門</text>
+<circle cx="78" cy="434" r="5" fill="#8bc34a" stroke="#fff" stroke-width="1.5"/>
+<text class="sub" x="78" y="420" text-anchor="middle">北門（承恩門）</text>
 
-<text class="road-label" x="472" y="164" text-anchor="middle" transform="rotate(90 472 164)">承德路一段</text>
-<text class="road-label" x="644" y="164" text-anchor="middle" transform="rotate(90 644 164)">中山北路</text>
-<text class="road-label" x="644" y="552" text-anchor="middle" transform="rotate(90 644 552)">中山南路</text>
-<text class="road-label" x="254" y="552" text-anchor="middle" transform="rotate(90 254 552)">重慶南路</text>
+<text class="road-label" x="72" y="168" text-anchor="middle" dominant-baseline="central" transform="rotate(90 72 168)">塔城街</text>
+<text class="road-label" x="475" y="164" text-anchor="middle" dominant-baseline="central" transform="rotate(90 475 164)">承德路一段</text>
+<text class="road-label" x="647" y="164" text-anchor="middle" dominant-baseline="central" transform="rotate(90 647 164)">中山北路</text>
+<text class="road-label" x="647" y="576" text-anchor="middle" dominant-baseline="central" transform="rotate(90 647 576)">中山南路</text>
+<text class="road-label" x="256" y="552" text-anchor="middle" dominant-baseline="central" transform="rotate(90 256 552)">重慶南路</text>
+
+<!-- Exit-number layer (permanent). Existing v33 elements above are unchanged. -->
+<style>
+  .exit-pill{fill:#1c1c1e;stroke-width:1.5;}
+  .exit-text{fill:#f0f0f0;font-size:11px;font-weight:700;}
+  .exit-legend{fill:#aaaaaa;font-size:11px;}
+  .exit-legend-title{fill:#f0f0f0;font-size:12px;font-weight:700;}
+  .exit-leader{stroke-width:1.5;fill:none;}
+</style>
+<g id="exit-layer">
+  <!-- Direction of numbering along Y and Z strips -->
+  <text class="exit-legend" x="104" y="306">← Y 號碼遞增</text>
+  <text class="exit-legend" x="234" y="442">← Z 號碼遞增</text>
+
+  <!-- Z key exits: even numbers are on the south side -->
+  <circle cx="256" cy="470" r="4" fill="#fff" stroke="#d63384" stroke-width="2"/>
+  <line class="exit-leader" x1="256" y1="474" x2="256" y2="480" stroke="#d63384"/>
+  <rect class="exit-pill" x="204" y="480" width="104" height="20" rx="10" stroke="#d63384"/>
+  <text class="exit-text" x="256" y="494" text-anchor="middle">Z10 重慶南路</text>
+
+  <circle cx="475" cy="470" r="4" fill="#fff" stroke="#d63384" stroke-width="2"/>
+  <polyline class="exit-leader" points="475,474 475,490 450,490" stroke="#d63384"/>
+  <rect class="exit-pill" x="358" y="480" width="92" height="20" rx="10" stroke="#d63384"/>
+  <text class="exit-text" x="404" y="494" text-anchor="middle">Z4 館前路</text>
+
+  <circle cx="518" cy="470" r="4" fill="#fff" stroke="#d63384" stroke-width="2"/>
+  <text class="dot-code-bg" x="527" y="478" fill="#d63384">Z2</text>
+  <text class="dot-code" x="527" y="478" fill="#d63384">Z2</text>
+
+
+  <!-- Y key exits: odd numbers are on the north side -->
+  <circle cx="90" cy="310" r="4" fill="#fff" stroke="#d9a400" stroke-width="2"/>
+  <line class="exit-leader" x1="90" y1="306" x2="90" y2="278" stroke="#d9a400"/>
+  <rect class="exit-pill" x="38" y="258" width="104" height="20" rx="10" stroke="#d9a400"/>
+  <text class="exit-text" x="90" y="272" text-anchor="middle">Y27 塔城街</text>
+
+  <circle cx="256" cy="310" r="4" fill="#fff" stroke="#d9a400" stroke-width="2"/>
+  <line class="exit-leader" x1="256" y1="306" x2="256" y2="278" stroke="#d9a400"/>
+  <rect class="exit-pill" x="214" y="258" width="84" height="20" rx="10" stroke="#d9a400"/>
+  <text class="exit-text" x="256" y="272" text-anchor="middle">Y19 重慶北路</text>
+
+  <circle cx="362" cy="310" r="4" fill="#fff" stroke="#d9a400" stroke-width="2"/>
+  <line class="exit-leader" x1="362" y1="306" x2="362" y2="278" stroke="#d9a400"/>
+  <rect class="exit-pill" x="314" y="258" width="72" height="20" rx="10" stroke="#d9a400"/>
+  <text class="exit-text" x="350" y="272" text-anchor="middle">Y13 太原路</text>
+
+  <circle cx="475" cy="310" r="4" fill="#fff" stroke="#d9a400" stroke-width="2"/>
+  <polyline class="exit-leader" points="475,306 475,290 455,290 455,278" stroke="#d9a400"/>
+  <rect class="exit-pill" x="392" y="258" width="94" height="20" rx="10" stroke="#d9a400"/>
+  <text class="exit-text" x="439" y="272" text-anchor="middle">Y5 承德路・京站</text>
+
+  <!-- R key exits, labels in the enlarged east margin -->
+  <text class="exit-legend" x="593" y="170" text-anchor="end">↑ R 號碼遞增</text>
+
+  <circle cx="611" cy="72" r="4" fill="#fff" stroke="#e5738c" stroke-width="2"/>
+  <line class="exit-leader" x1="607" y1="72" x2="592" y2="72" stroke="#e5738c"/>
+  <rect class="exit-pill" x="500" y="62" width="92" height="20" rx="10" stroke="#e5738c"/>
+  <text class="exit-text" x="546" y="76" text-anchor="middle">R7 赤峰街</text>
+
+  <circle cx="611" cy="209" r="4" fill="#fff" stroke="#e5738c" stroke-width="2"/>
+  <line class="exit-leader" x1="615" y1="209" x2="688" y2="209" stroke="#e5738c"/>
+  <rect class="exit-pill" x="688" y="199" width="124" height="20" rx="10" stroke="#e5738c"/>
+  <text class="exit-text" x="750" y="213" text-anchor="middle">R4・R5 長安西路</text>
+
+  <circle cx="611" cy="262" r="4" fill="#fff" stroke="#e5738c" stroke-width="2"/>
+  <line class="exit-leader" x1="615" y1="262" x2="688" y2="262" stroke="#e5738c"/>
+  <rect class="exit-pill" x="688" y="252" width="124" height="20" rx="10" stroke="#e5738c"/>
+  <text class="exit-text" x="750" y="266" text-anchor="middle">R2 華陰街</text>
+
+  <circle cx="605" cy="318" r="4" fill="#fff" stroke="#e5738c" stroke-width="2"/>
+  <line class="exit-leader" x1="609" y1="316" x2="688" y2="312" stroke="#e5738c"/>
+  <rect class="exit-pill" x="688" y="302" width="124" height="20" rx="10" stroke="#e5738c"/>
+  <text class="exit-text" x="750" y="316" text-anchor="middle">R1 市民大道・京站</text>
+
+  <!-- Legend in empty south-west area -->
+  <rect x="24" y="482" width="172" height="124" rx="8" fill="#242426" stroke="#555" stroke-width="1.5"/>
+  <text class="exit-legend-title" x="40" y="504">出口編號規則</text>
+  <circle cx="46" cy="519" r="4" fill="#d9a400"/>
+  <text class="exit-legend" x="58" y="523">Y1–Y28 北單南雙・東→西</text>
+  <circle cx="46" cy="537" r="4" fill="#d63384"/>
+  <text class="exit-legend" x="58" y="541">Z1–Z10 北單南雙・東→西</text>
+  <circle cx="46" cy="555" r="4" fill="#e5738c"/>
+  <text class="exit-legend" x="58" y="559">R 南→北・往中山雙連</text>
+  <circle cx="46" cy="573" r="4" fill="#e67e22"/>
+  <text class="exit-legend" x="58" y="577">K1–K12 站前廣場下方</text>
+  <circle cx="46" cy="591" r="4" fill="#64b5f6"/>
+  <text class="exit-legend" x="58" y="595">M1–M8 捷運台北車站</text>
+</g>
+
+<!-- v36 additions: M/K exits, connections, ground gates, A1 -->
+<style>
+  .conn{stroke:#64b5f6;stroke-width:2;stroke-dasharray:5 4;fill:none;}
+  .conn-sym{fill:#64b5f6;font-size:13px;font-weight:700;}
+  .gate{fill:#2c4a6b;font-size:9px;font-weight:700;}
+</style>
+<g id="v36-layer">
+  <!-- connections -->
+  <path class="conn" d="M378,364 L492,364"/>
+  <text class="conn-sym" x="435" y="358" text-anchor="middle" font-size="10">連通</text>
+  <text x="575" y="326" text-anchor="middle" font-size="10" font-weight="700" fill="#5a4a00">連通</text>
+  <text class="conn-sym" x="42" y="306" text-anchor="middle" font-size="10">連通</text>
+    
+  <rect class="exit-pill" x="154" y="396" width="198" height="20" rx="10" stroke="#9b7ec8"/>
+  <text class="exit-text" x="253" y="410" text-anchor="middle">A1 連通 Y區・北門站・北車</text>
+
+  <!-- ground gates on station block -->
+  <text class="gate" x="512" y="354" text-anchor="middle">北三門</text>
+  <text class="gate" x="545" y="354" text-anchor="middle">北二門</text>
+  <text class="gate" x="578" y="354" text-anchor="middle">北一門</text>
+  <text class="gate" x="512" y="409" text-anchor="middle">南三門</text>
+  <text class="gate" x="545" y="409" text-anchor="middle">南二門</text>
+  <text class="gate" x="578" y="409" text-anchor="middle">南一門</text>
+  <rect x="688" y="484" width="124" height="86" rx="8" fill="#242426" stroke="#555" stroke-width="1.5"/>
+  <text class="exit-legend-title" x="750" y="504" text-anchor="middle">地面出入口</text>
+  <text class="exit-legend" x="750" y="522" text-anchor="middle">東一・東三門 中山北路</text>
+  <text class="exit-legend" x="750" y="540" text-anchor="middle">西一・西三門 承德路</text>
+  <text class="exit-legend" x="750" y="558" text-anchor="middle">東二・西二門 管制</text>
+
+  <!-- M exits east margin -->
+  <circle cx="620" cy="322" r="4" fill="#fff" stroke="#64b5f6" stroke-width="2"/>
+  <line class="exit-leader" x1="624" y1="325" x2="688" y2="346" stroke="#64b5f6"/>
+  <rect class="exit-pill" x="688" y="336" width="124" height="20" rx="10" stroke="#64b5f6"/>
+  <text class="exit-text" x="750" y="350" text-anchor="middle">M2 市民大道</text>
+
+  <circle cx="632" cy="346" r="4" fill="#fff" stroke="#64b5f6" stroke-width="2"/>
+  <line class="exit-leader" x1="636" y1="348" x2="688" y2="374" stroke="#64b5f6"/>
+  <rect class="exit-pill" x="688" y="364" width="124" height="20" rx="10" stroke="#64b5f6"/>
+  <text class="exit-text" x="750" y="378" text-anchor="middle">M1 北一門</text>
+
+  <circle cx="632" cy="446" r="4" fill="#fff" stroke="#64b5f6" stroke-width="2"/>
+  <line class="exit-leader" x1="636" y1="443" x2="688" y2="402" stroke="#64b5f6"/>
+  <rect class="exit-pill" x="688" y="392" width="124" height="20" rx="10" stroke="#64b5f6"/>
+  <text class="exit-text" x="750" y="406" text-anchor="middle">M3 天成飯店</text>
+
+  <circle cx="658" cy="440" r="4" fill="#fff" stroke="#64b5f6" stroke-width="2"/>
+  <line class="exit-leader" x1="662" y1="438" x2="688" y2="430" stroke="#64b5f6"/>
+  <rect class="exit-pill" x="688" y="420" width="124" height="20" rx="10" stroke="#64b5f6"/>
+  <text class="exit-text" x="750" y="434" text-anchor="middle">M7 中山北路</text>
+
+  <circle cx="588" cy="492" r="4" fill="#fff" stroke="#64b5f6" stroke-width="2"/>
+  <line class="exit-leader" x1="590" y1="496" x2="604" y2="504" stroke="#64b5f6"/>
+  <rect class="exit-pill" x="586" y="504" width="90" height="20" rx="10" stroke="#64b5f6"/>
+  <text class="exit-text" x="631" y="518" text-anchor="middle">M8 公園路</text>
+
+  <!-- M/K south pills -->
+  <circle cx="425" cy="470" r="4" fill="#fff" stroke="#64b5f6" stroke-width="2"/>
+
+  <circle cx="592" cy="450" r="4" fill="#fff" stroke="#64b5f6" stroke-width="2"/>
+
+  <circle cx="610" cy="474" r="4" fill="#fff" stroke="#64b5f6" stroke-width="2"/>
+
+  <circle cx="395" cy="442" r="7" fill="#1c1c1e" opacity="0.55"/><circle cx="395" cy="442" r="5" fill="#fff" stroke="#e67e22" stroke-width="2.5"/>
+
+  <line class="exit-leader" x1="545" y1="448" x2="550" y2="451" stroke="#e67e22"/><circle cx="545" cy="442" r="7" fill="#1c1c1e" opacity="0.55"/><circle cx="545" cy="442" r="5" fill="#fff" stroke="#e67e22" stroke-width="2.5"/>
+
+  <line class="exit-leader" x1="470" y1="412" x2="470" y2="414" stroke="#e67e22"/><circle cx="470" cy="418" r="7" fill="#1c1c1e" opacity="0.55"/><circle cx="470" cy="418" r="5" fill="#fff" stroke="#e67e22" stroke-width="2.5"/>
+</g>
+
+<!-- v37 additions: title, non-scale note, walking route to Dihua Street -->
+<style>
+  .route{stroke:#4ade80;stroke-width:2.5;stroke-dasharray:6 4;fill:none;stroke-linecap:round;}
+  .route-label{fill:#4ade80;font-size:11px;font-weight:700;}
+  .dest-box{fill:#14301f;stroke:#4ade80;stroke-width:1.5;}
+  .dest-title{fill:#f0f0f0;font-size:14px;font-weight:700;}
+  .dest-sub{fill:#a7d7b5;font-size:10px;}
+  .map-title{fill:#f0f0f0;font-size:17px;font-weight:700;}
+  .map-sub{fill:#aaaaaa;font-size:10px;}
+</style>
+<g id="dihua-route">
+  <text class="map-title" x="134" y="32" text-anchor="middle">台北車站地下街示意圖</text>
+  <text class="map-sub" x="134" y="50" text-anchor="middle">相對位置示意・非比例</text>
+  <!-- route: Y27 exit, north along Tacheng St to Nanjing W. Rd / Dihua St south entrance -->
+  <path class="route" d="M90,258 L90,116"/>
+  <polygon points="90,102 84,116 96,116" fill="#4ade80"/>
+  <text class="route-label" x="106" y="156">沿塔城街北行</text>
+  <text class="route-label" x="106" y="174">Y27 出・步行約 5 分鐘</text>
+  <text class="route-label" x="106" y="192">北門站 3 號出口亦可</text>
+  <rect class="dest-box" x="40" y="60" width="188" height="42" rx="8"/>
+  <text class="dest-title" x="134" y="79" text-anchor="middle">往迪化街・大稻埕</text>
+  <text class="dest-sub" x="134" y="95" text-anchor="middle">南口（南京西路口）・永樂市場方向</text>
+</g>
+<!-- v38 addition: Jiancheng Circle (plaza) SE of Nanjing W. Rd / Chongqing N. Rd -->
+<g id="jiancheng-circle">
+  <circle cx="256" cy="117" r="27" fill="#1e2b1e" stroke="#8bc34a" stroke-width="2"/>
+  <circle cx="256" cy="117" r="21" fill="none" stroke="#557755" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="256" y="113" text-anchor="middle" fill="#c5e1a5" font-size="11" font-weight="700">建成</text>
+  <text x="256" y="128" text-anchor="middle" fill="#c5e1a5" font-size="11" font-weight="700">圓環</text>
+</g>
+<style>.dot-code{font-size:11px;font-weight:700;}.dot-code-bg{font-size:11px;font-weight:700;stroke:#1c1c1e;stroke-width:3.5px;stroke-linejoin:round;}</style>
+<g id="v39-bottom">
+  <!-- code labels beside map dots -->
+  <text class="dot-code-bg" x="385" y="440" text-anchor="end" fill="#e67e22">K12</text>
+  <text class="dot-code" x="385" y="440" text-anchor="end" fill="#e67e22">K12</text>
+  <text class="dot-code-bg" x="470" y="410" text-anchor="middle" fill="#e67e22">K5–K7</text>
+  <text class="dot-code" x="470" y="410" text-anchor="middle" fill="#e67e22">K5–K7</text>
+  <text class="dot-code-bg" x="552" y="461" text-anchor="middle" fill="#e67e22">K1・K2</text>
+  <text class="dot-code" x="552" y="461" text-anchor="middle" fill="#e67e22">K1・K2</text>
+  <text class="dot-code-bg" x="416" y="479" text-anchor="end" fill="#64b5f6">M5</text>
+  <text class="dot-code" x="416" y="479" text-anchor="end" fill="#64b5f6">M5</text>
+  <text class="dot-code-bg" x="592" y="469" text-anchor="middle" fill="#64b5f6">M4</text>
+  <text class="dot-code" x="592" y="469" text-anchor="middle" fill="#64b5f6">M4</text>
+  <text class="dot-code-bg" x="619" y="478" fill="#64b5f6">M6</text>
+  <text class="dot-code" x="619" y="478" fill="#64b5f6">M6</text>
+<rect x="204" y="624" width="272" height="116" rx="8" fill="#242426" stroke="#e67e22" stroke-width="1.5"/>
+<circle cx="222" cy="643" r="4" fill="#e67e22"/>
+<text x="234" y="648" fill="#f0f0f0" font-size="13" font-weight="700">K區地下街出口</text>
+<text x="464" y="648" text-anchor="end" fill="#aaaaaa" font-size="10">位置見圖上編號圓點</text>
+<rect x="218" y="659" width="58" height="18" rx="9" fill="#1c1c1e" stroke="#e67e22" stroke-width="1.5"/>
+<text x="247" y="673" text-anchor="middle" fill="#f0f0f0" font-size="11" font-weight="700">K12</text>
+<text x="288" y="674" fill="#f0f0f0" font-size="13" font-weight="600">忠孝西路（西端）</text>
+<rect x="218" y="683" width="58" height="18" rx="9" fill="#1c1c1e" stroke="#e67e22" stroke-width="1.5"/>
+<text x="247" y="697" text-anchor="middle" fill="#f0f0f0" font-size="11" font-weight="700">K5–K7</text>
+<text x="288" y="698" fill="#f0f0f0" font-size="13" font-weight="600">南三門</text>
+<rect x="218" y="707" width="58" height="18" rx="9" fill="#1c1c1e" stroke="#e67e22" stroke-width="1.5"/>
+<text x="247" y="721" text-anchor="middle" fill="#f0f0f0" font-size="11" font-weight="700">K1・K2</text>
+<text x="288" y="722" fill="#f0f0f0" font-size="13" font-weight="600">南一門</text>
+<rect x="492" y="624" width="320" height="116" rx="8" fill="#242426" stroke="#64b5f6" stroke-width="1.5"/>
+<circle cx="510" cy="643" r="4" fill="#64b5f6"/>
+<text x="522" y="648" fill="#f0f0f0" font-size="13" font-weight="700">捷運台北車站出口（南側）</text>
+<text x="800" y="648" text-anchor="end" fill="#aaaaaa" font-size="10">位置見圖上編號圓點</text>
+<rect x="506" y="659" width="58" height="18" rx="9" fill="#1c1c1e" stroke="#64b5f6" stroke-width="1.5"/>
+<text x="535" y="673" text-anchor="middle" fill="#f0f0f0" font-size="11" font-weight="700">M5</text>
+<text x="576" y="674" fill="#f0f0f0" font-size="13" font-weight="600">站前廣場</text>
+<rect x="506" y="683" width="58" height="18" rx="9" fill="#1c1c1e" stroke="#64b5f6" stroke-width="1.5"/>
+<text x="535" y="697" text-anchor="middle" fill="#f0f0f0" font-size="11" font-weight="700">M4</text>
+<text x="576" y="698" fill="#f0f0f0" font-size="13" font-weight="600">南一門</text>
+<rect x="506" y="707" width="58" height="18" rx="9" fill="#1c1c1e" stroke="#64b5f6" stroke-width="1.5"/>
+<text x="535" y="721" text-anchor="middle" fill="#f0f0f0" font-size="11" font-weight="700">M6</text>
+<text x="576" y="722" fill="#f0f0f0" font-size="13" font-weight="600">凱撒飯店</text>
+<text class="exit-legend" x="430" y="762" text-anchor="middle">連通點：Y–R（京站）・Y–北門站・K–Z・捷運–K/Z・A1–Y/北車（電動步道）</text>
+</g>
+<!-- v67: Ningxia strip down 6px, bottom y=78, 12px gap to circle top y=90 -->
+<!-- v63: Ningxia Night Market colored strip east of Chongqing N. Rd, north of Nanjing W. Rd, no arrow -->
+<g id="ningxia-night-market">
+  <rect x="273" y="14" width="13" height="60" rx="3" fill="#e67e22" opacity="0.92"/>
+  <text x="279.5" y="44" text-anchor="middle" dominant-baseline="central" fill="#fff" font-size="12" font-weight="700" transform="rotate(90 279.5 44)">寧夏夜市</text>
+</g>
+<!-- v66: Zhongshan MRT two-line label over Nanjing W. Rd, west of R strip -->
+<g id="v66-zhongshan">
+  <line x1="600" y1="117" x2="592" y2="117" stroke="#aaaaaa" stroke-width="1.5" stroke-dasharray="3 3"/>
+  <rect x="520" y="98" width="72" height="34" rx="8" fill="#242426" stroke="#aaaaaa" stroke-width="1.5"/>
+  <text x="556" y="112" text-anchor="middle" fill="#f0f0f0" font-size="12" font-weight="600">捷運</text>
+  <text x="556" y="127" text-anchor="middle" fill="#f0f0f0" font-size="12" font-weight="600">中山站</text>
+</g>
+<!-- v73: Vexed.Me watermark, bottom-left, fainter -->
+<text x="12" y="770" text-anchor="start" fill="#aaaaaa" opacity="0.08" font-size="13" font-weight="700" letter-spacing="0.5">Vexed.Me</text>
 </svg>

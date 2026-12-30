@@ -16,8 +16,8 @@ export default function Page() {
             <Image
               src="/tms.svg"
               alt="台北車站地下街位置示意圖"
-              width={720}
-              height={610}
+              width={860}
+              height={780}
             />
           </a>
         </div>
