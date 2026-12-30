@@ -211,9 +211,14 @@ const gatherUrls = async () => {
               // candidates carry the RSS title and crawlCandidates
               // ingests them without fetching the article page.
               // Google News titles end with "- <section> - <source>"
-              // or "- <source>"; strip that suffix.
+              // or "- <source>"; strip that suffix. Section names
+              // are short (<= 4 chars in the feeds), so cap the
+              // section segment: an unbounded [^-]* also matches
+              // from a hyphen inside the title itself (e.g.
+              // "上海-成都... - 中時新聞網" became "上海", and
+              // "美軍出動F-35... - 上報Up Media" became "美軍出動F").
               title = node.querySelector(selectors.title)?.textContent
-                ?.replace(/\s*-\s*[^-]*-\s*(中時新聞網|工商時報|上報Up Media|上報)$/, '')
+                ?.replace(/\s*-\s*[^-]{1,6}-\s*(中時新聞網|工商時報|上報Up Media|上報)$/, '')
                 .replace(/\s*-\s*(中時新聞網|工商時報|上報Up Media|上報)$/, '');
 
               if (title === undefined || title === '') {
