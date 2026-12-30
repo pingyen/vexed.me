@@ -25,6 +25,7 @@ export default function Page() {
         <li><Link href="/tool/gojuon">日文 50 音對照表</Link></li>
         <li><Link href="/tool/sun">日出日落、月出月落時間計算</Link></li>
         <li><Link href="/tool/m2">坪、平方公尺面積換算</Link></li>
+        <li><Link href="/tool/compound">複利計算機</Link></li>
         <li><Link href="/tool/minguo">民國、西元、日本年號對照表</Link></li>
         <li><Link href="/tool/tms">台北車站地下街位置示意圖</Link></li>
         <li><Link href="/tool/crxdl">下載 Chrome Extension</Link></li>
