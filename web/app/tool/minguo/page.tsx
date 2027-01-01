@@ -5,6 +5,8 @@ export const metadata: Metadata = {
   title: '民國、西元、日本年號對照表'
 };
 
+export const revalidate = 86400;
+
 const getJapaneseEra = (year: number): string => {
   if (year >= 2019) return `令和 ${year - 2018}`;
   if (year >= 1989) return `平成 ${year - 1988}`;
